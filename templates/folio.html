@@ -1,40 +1,65 @@
 {% extends "base.html" %}
 {#
-  Comparison page of one folio: the source image on the left, the candidate canvases on
-  the right, each with its matching score and its "Valid" / "Not valid" buttons.
-  Verdicts and bookmarks are sent in the background and the page is updated in place;
-  without JavaScript, the forms are submitted normally and the page is reloaded. The
-  manuscript of a candidate can be leafed through in Mirador, opened in a dialog box at
-  the candidate's page. When no candidate is right (or there is none), a page found by
-  hand in a IIIF manifest, leafed through in Mirador, can be added as a candidate.
+  Review page of one folio. At the top, the navigation (folio picker, previous / next,
+  next folio left to do) and what is left to do on the folio. Below, two columns: on the
+  left the source image (base Images, EHESS) with its kind of view and the comment of the
+  folio; on the right the candidate canvases, each with its verdict buttons and its kind
+  of view, then the block to look for another view by hand in a IIIF manifest (or to
+  declare the folio without any view found).
+
+  Every action is sent in the background and the page is updated in place, including
+  what is left to do; without JavaScript, the forms are submitted normally and the page
+  is reloaded. The manuscript of a candidate can be leafed through in Mirador, in a
+  dialog box opened at the candidate's page.
 
   Context:
     manuscript   -- manuscript name.
     index        -- position of the folio in the manuscript (0-based).
     count        -- number of folios in the manuscript.
     folio        -- folio metadata (id, folio, alhoma_id, filename).
+    has_source   -- False when the folio has no source image in the base.
     source_tiles -- OpenSeadragon tile sources of the source image, tried in order.
-    candidates   -- candidate canvases: id, label, tiles (tile sources), manifest,
-                    score (matching score or None), verdict (saved verdict or None),
-                    annotation (saved kind of image or None) and manual (True for a
-                    candidate added by hand).
-    bookmark     -- bookmark of the folio (note, timestamp, ...), or None.
-    source_image -- IIIF identifier of the source image sent with its annotation (the
-                    viewer replaces it with the one it actually opens).
+    source_image -- IIIF identifier of the source image sent with its kind (the viewer
+                    replaces it with the one it actually opens).
     source_annotation -- saved kind of the source image, or None.
-    annotation_labels -- kinds of image (plain, detail, double_page) and their
-                         labels.
-    manifests    -- IIIF manifests of the candidates of the manuscript, the most frequent
-                    first, proposed to add a candidate by hand.
+    candidates   -- candidate canvases: id, label, tiles (tile sources), manifest,
+                    library, score (matching score or None), position (box of the source
+                    image in the candidate, share visible and framing, or None, see
+                    source_position()), verdict (saved verdict or None), annotation
+                    (saved kind or None) and manual (True for a candidate added by hand).
+    comment      -- comment of the folio (initials, text, timestamp), or None.
+    initials     -- initials to sign a new comment with (the last ones used).
+    not_found    -- row of the folio declared without any view found (timestamp...), or
+                    None.
+    status       -- what is left to do on the folio, see folio_status().
+    folios       -- folios of the manuscript for the picker: label and done.
+    next_folio   -- (manuscript, index) of the next folio left to do, or None.
+    annotation_labels, annotation_help -- kinds of view, their labels and explanations.
+    framing_labels -- how a candidate frames the source image (same, wider, partial).
+    match_frame  -- longer side of the candidate image in which the boxes are given.
+    source_kinds -- kinds of view that a source image can have.
+    manifests    -- IIIF manifests known for the manuscript, to look for a view by hand:
+                    url, library, short, candidates (number of candidates from it) and
+                    tested (False when the matching could not test it), see
+                    manuscript_manifests().
+    no_candidate -- True when the matching found no candidate for the whole manuscript.
+    labels       -- TIMEL labels of the source image, as (root, labels) pairs, each label
+                    with label and path, see folio_labels().
+    metadata     -- metadata of the manuscript (label: institution, shelfmark and title in
+                    the base Images; biblissima: its shelfmark in Biblissima; links: pages
+                    of its Biblissima items), or None, see load_metadata().
 #}
 {# OpenSeadragon build (script and control icons) served by jsDelivr. #}
 {% set osd = "https://cdn.jsdelivr.net/npm/openseadragon@6.1.1/build/openseadragon" %}
-{# Mirador build, loaded only when a candidate is added by hand. #}
+{# Mirador build, loaded only when a view is looked for by hand. #}
 {% set mirador_js = "https://cdn.jsdelivr.net/npm/mirador@4.3.0/dist/mirador.min.js" %}
 {% block title %}{{ manuscript }} — {{ folio.folio }}{% endblock %}
+{% block body_attrs %} data-source-kind="{{ source_annotation or '' }}"{% endblock %}
 {% block head %}
 <script src="{{ osd }}/openseadragon.min.js"></script>
 <script>
+  // Folio of the source image (e.g. "12V"), to open the manual search on its page.
+  const FOLIO = {{ folio.folio|tojson }};
   /**
    * Turn an element into a zoomable OpenSeadragon viewer.
    *
@@ -42,7 +67,9 @@
    * array) and tried in order: whenever one fails to open, the next one is opened.
    * If none works, or if the server does not answer within 30 s, the viewer is
    * replaced by an error message. When the element has a `data-image-input` attribute,
-   * the IIIF identifier of the image opened is written in the input with that id.
+   * the IIIF identifier of the image opened is written in the input with that id; when
+   * it has a `data-bbox` attribute, the position of the source image is drawn on it (see
+   * showSourceBox).
    *
    * @param {HTMLElement} element - Container with a `data-sources` attribute.
    * @returns {void}
@@ -79,6 +106,7 @@
       clearTimeout(timer);
       const input = document.getElementById(element.dataset.imageInput);
       if (input && typeof current === "string") input.value = current.replace(/\/info\.json$/, "");
+      if (element.dataset.bbox) showSourceBox(osd, JSON.parse(element.dataset.bbox), "partial" in element.dataset);
     });
     osd.addHandler("open-failed", () => {
       if (sources.length) {
@@ -88,6 +116,32 @@
         fail("Image introuvable");
       }
     });
+  }
+
+  /**
+   * Draw on a candidate the position of the source image found by the matching: a dashed
+   * frame, which follows the zoom. The box gives the corners of the source image in the
+   * candidate image reduced to {{ match_frame }} px on its longer side, so it is scaled to
+   * the image actually opened. When the candidate shows only a part of the source, the
+   * frame goes beyond the image: the view is then zoomed out to show the whole frame (the
+   * home button of the viewer goes back to the image).
+   *
+   * @param {OpenSeadragon.Viewer} osd - Viewer of the candidate, once its image is open.
+   * @param {number[]} box - Corners x1, y1, x2, y2 of the source image.
+   * @param {boolean} partial - True when the candidate shows only a part of the source.
+   * @returns {void}
+   */
+  function showSourceBox(osd, box, partial) {
+    const image = osd.world.getItemAt(0);
+    const size = image.getContentSize();
+    const scale = Math.max(size.x, size.y) / {{ match_frame }};
+    const [x1, y1, x2, y2] = box.map((value) => value * scale);
+    const frame = image.imageToViewportRectangle(x1, y1, x2 - x1, y2 - y1);
+    osd.addOverlay({
+      element: Object.assign(document.createElement("div"), { className: "bbox-overlay" }),
+      location: frame,
+    });
+    if (partial) osd.viewport.fitBounds(frame.union(image.getBounds()), true);
   }
 
   /**
@@ -125,8 +179,37 @@
   }
 
   /**
+   * Briefly outline an element to confirm that an action was saved.
+   *
+   * @param {HTMLElement} element - Element to outline.
+   * @returns {void}
+   */
+  function flash(element) {
+    element.classList.add("saved");
+    setTimeout(() => element.classList.remove("saved"), 1000);
+  }
+
+  /**
+   * Show what is left to do on the folio, as answered by the server after an action:
+   * the block at the top, the mark of the folio in the picker, the button to the next
+   * folio and the "introuvable" part of the manual search.
+   *
+   * @param {Object} result - Answer of the server, with `status` and `status_html`.
+   * @returns {void}
+   */
+  function applyStatus(result) {
+    const box = document.getElementById("folio-status");
+    box.innerHTML = result.status_html;
+    box.classList.toggle("done", result.status.done);
+    const option = document.getElementById("folio-picker").selectedOptions[0];
+    option.textContent = option.textContent.replace(/ ✓$/, "") + (result.status.done ? " ✓" : "");
+    document.getElementById("next-todo")?.classList.toggle("ready", result.status.done);
+    document.getElementById("manual").classList.toggle("has-valid", result.status.valid > 0);
+  }
+
+  /**
    * Save a verdict without reloading the page: colour the candidate card and its
-   * selected button, or go to the next folio once the current one is fully checked.
+   * selected button, and update what is left to do.
    *
    * @param {SubmitEvent} event - Submission of a verdict form.
    * @returns {Promise<void>}
@@ -136,42 +219,23 @@
     const form = event.currentTarget;
     const result = await send(form, event.submitter);
     if (!result) return;
-    if (result.next) {
-      location.href = result.next;
-      return;
-    }
     const card = form.closest(".candidate");
     card.classList.remove("valid", "not_valid");
     card.classList.add(result.verdict);
     for (const button of form.querySelectorAll("button")) {
       button.classList.toggle("selected", button.value === result.verdict);
     }
+    applyStatus(result);
   }
 
   /**
-   * Save or remove the bookmark of the folio without reloading the page.
-   *
-   * @param {SubmitEvent} event - Submission of the bookmark form.
-   * @returns {Promise<void>}
-   */
-  async function saveBookmark(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const result = await send(form, event.submitter);
-    if (!result) return;
-    form.closest(".source").classList.toggle("marked", result.bookmark !== null);
-    form.elements.note.value = result.bookmark ? result.bookmark.note : "";
-    // Brief highlight to confirm the save, as the page may not change otherwise.
-    form.classList.add("saved");
-    setTimeout(() => form.classList.remove("saved"), 1000);
-  }
-
-  /**
-   * Save the kind of a candidate image as soon as one of its boxes changes. An image has
+   * Save the kind of view of an image as soon as one of its boxes changes. An image has
    * one kind at most: checking a box unchecks the other ones, unchecking it removes the
-   * annotation. The boxes are then set from the answer of the server.
+   * kind. The boxes are then set from the answer of the server; for the source image,
+   * the kind is kept on the page body (the "Détail du détail" kind of the candidates
+   * depends on it).
    *
-   * @param {Event} event - Change of a box of an annotation form.
+   * @param {Event} event - Change of a box of a kind form.
    * @returns {Promise<void>}
    */
   async function saveAnnotation(event) {
@@ -185,14 +249,55 @@
     for (const box of boxes) {
       box.checked = box.value === result.annotation;
     }
-    form.classList.add("saved");
-    setTimeout(() => form.classList.remove("saved"), 1000);
+    if (form.elements.image) document.body.dataset.sourceKind = result.annotation || "";
+    flash(form);
+    applyStatus(result);
+  }
+
+  /**
+   * Save or remove the comment of the folio without reloading the page.
+   *
+   * @param {SubmitEvent} event - Submission of the comment form.
+   * @returns {Promise<void>}
+   */
+  async function saveComment(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const result = await send(form, event.submitter);
+    if (!result) return;
+    const comment = result.comment;
+    form.elements.comment.value = comment ? comment.text : "";
+    document.getElementById("comment-saved").textContent = comment
+      ? `Enregistré par ${comment.initials} le ${comment.timestamp.slice(0, 10)}.` : "";
+    form.querySelector("button[value=remove]").hidden = !comment;
+    document.getElementById("comment-badge").hidden = !comment;
+    flash(form);
+  }
+
+  /**
+   * Declare the folio without any view found, or cancel it, without reloading the page.
+   *
+   * @param {SubmitEvent} event - Submission of the "introuvable" form.
+   * @returns {Promise<void>}
+   */
+  async function saveNotFound(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const result = await send(form, event.submitter);
+    if (!result) return;
+    const declared = result.not_found !== null;
+    document.getElementById("not-found-text").textContent = declared
+      ? `Folio déclaré introuvable le ${result.not_found.timestamp.slice(0, 10)}.`
+      : "Rien trouvé après recherche ?";
+    form.querySelector("button[value=add]").hidden = declared;
+    form.querySelector("button[value=remove]").hidden = !declared;
+    applyStatus(result);
   }
 
   /**
    * Open the Mirador page of a link in the dialog box rather than in a new tab.
    *
-   * @param {MouseEvent} event - Click on a "feuilleter le manuscrit" link.
+   * @param {MouseEvent} event - Click on a "Feuilleter le manuscrit" link.
    * @returns {void}
    */
   function openMirador(event) {
@@ -214,7 +319,7 @@
   }
 
   /**
-   * Load the Mirador script, once, when a candidate is first added by hand.
+   * Load the Mirador script, once, when a view is first looked for by hand.
    *
    * @returns {Promise<void>} Resolved once Mirador can be used.
    */
@@ -229,6 +334,95 @@
   }
 
   /**
+   * Find the IIIF manifest behind an address pasted by the user: a manifest URL is kept
+   * as it is, and the address of a page of a known viewer (Gallica, Vatican Library,
+   * Bodleian, BSB) gives the manifest of its manuscript and, when it tells it, the canvas
+   * of its page.
+   *
+   * @param {string} text - Address pasted by the user.
+   * @returns {Object} The `manifest` URL, and the `canvas` to show first or null.
+   */
+  function guessManifest(text) {
+    const url = text.trim();
+    let match = url.match(/gallica\.bnf\.fr\/(?:iiif\/)?ark:\/12148\/([a-z0-9]+)(?:\/(?:canvas\/)?f(\d+))?/i);
+    if (match) {
+      const base = `https://gallica.bnf.fr/iiif/ark:/12148/${match[1]}`;
+      return { manifest: `${base}/manifest.json`, canvas: match[2] ? `${base}/canvas/f${match[2]}` : null };
+    }
+    match = url.match(/digitale-sammlungen\.de\/.*?(bsb\d+)/i);
+    if (match) {
+      const base = `https://api.digitale-sammlungen.de/iiif/presentation/v2/${match[1]}`;
+      const page = url.match(/[?&]page=(\d+)/) || url.match(/\/canvas\/(\d+)/);
+      return { manifest: `${base}/manifest`, canvas: page ? `${base}/canvas/${page[1]}` : null };
+    }
+    match = url.match(/digi\.vatlib\.it\/(?:view|iiif|mss\/detail)\/(?:MSS_)?([^/?#]+)/i);
+    if (match) {
+      return { manifest: `https://digi.vatlib.it/iiif/MSS_${match[1]}/manifest.json`, canvas: null };
+    }
+    match = url.match(/digital\.bodleian\.ox\.ac\.uk\/objects\/([0-9a-f-]{36})(?:\/surfaces\/([0-9a-f-]{36}))?/i);
+    if (match) {
+      return {
+        manifest: `https://iiif.bodleian.ox.ac.uk/iiif/manifest/${match[1]}.json`,
+        canvas: match[2] ? `https://iiif.bodleian.ox.ac.uk/iiif/canvas/${match[2]}.json` : null,
+      };
+    }
+    return { manifest: url, canvas: null };
+  }
+
+  /**
+   * List the canvases of a IIIF manifest, Presentation 2 or 3.
+   *
+   * @param {Object} manifest - Manifest, as JSON.
+   * @returns {Object[]} Its canvases, in order.
+   */
+  function manifestCanvases(manifest) {
+    return manifest.items || manifest.sequences?.[0]?.canvases || [];
+  }
+
+  /**
+   * Return the label of a canvas as text, whatever its form (string, list, language map).
+   *
+   * @param {Object} canvas - IIIF canvas.
+   * @returns {string} The label; several values are joined with a dash.
+   */
+  function canvasLabel(canvas) {
+    let label = canvas.label ?? "";
+    if (label && typeof label === "object" && !Array.isArray(label)) label = Object.values(label).flat();
+    return [label].flat().map((value) => value?.["@value"] ?? value).join(" — ");
+  }
+
+  /**
+   * Find in a IIIF manifest the page whose label has the folio of the source image (e.g.
+   * "fol. 012v", "12v" or "[12]v" for the folio 12V), so that the manual search opens on
+   * it rather than on the first page. Labels without recto / verso only match a folio
+   * without them.
+   *
+   * @param {string} manifestId - URL of the IIIF manifest.
+   * @returns {Promise<Object|null>} The `id` and `label` of the page found, or null (no
+   *   such label, or manifest that cannot be read).
+   */
+  async function findFolioCanvas(manifestId) {
+    const folio = FOLIO.match(/0*(\d+)\s*([rv])?/i);
+    if (!folio) return null;
+    const [number, side] = [Number(folio[1]), (folio[2] || "").toLowerCase()];
+    try {
+      const response = await fetch(manifestId, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) return null;
+      for (const canvas of manifestCanvases(await response.json())) {
+        const label = canvasLabel(canvas);
+        for (const page of label.matchAll(/(?:^|\D)0*(\d{1,4})\]?\s*(r|v)?(?:ecto|erso)?(?![a-z])/gi)) {
+          if (Number(page[1]) === number && (page[2] || "").toLowerCase() === side) {
+            return { id: canvas.id || canvas["@id"], label };
+          }
+        }
+      }
+    } catch (error) {
+      // Manifest that cannot be read here (network, CORS...): Mirador opens it at its start.
+    }
+    return null;
+  }
+
+  /**
    * Read a canvas of a IIIF manifest, Presentation 2 or 3: its label, the identifier of its
    * image service and its size.
    *
@@ -238,27 +432,23 @@
    *   (empty for what is not found).
    */
   function readCanvas(manifest, canvasId) {
-    const canvases = manifest.items || manifest.sequences?.[0]?.canvases || [];
-    const canvas = canvases.find((c) => (c.id || c["@id"]) === canvasId) || {};
+    const canvas = manifestCanvases(manifest).find((c) => (c.id || c["@id"]) === canvasId) || {};
     const resource = canvas.images?.[0]?.resource || canvas.items?.[0]?.items?.[0]?.body || {};
     const service = [resource.service].flat()[0] || {};
-    let label = canvas.label ?? "";
-    if (label && typeof label === "object" && !Array.isArray(label)) label = Object.values(label).flat();
-    label = [label].flat().map((value) => value?.["@value"] ?? value).join(" — ");
     return {
-      label,
+      label: canvasLabel(canvas),
       image: service.id || service["@id"] || resource.id || resource["@id"] || "",
       width: String(canvas.width ?? ""),
       height: String(canvas.height ?? ""),
     };
   }
 
-  // Page shown in the Mirador of the manual addition: {canvas, manifest, label, image,
+  // Page shown in the Mirador of the manual search: {canvas, manifest, label, image,
   // width, height}, or null before a page is shown.
   let manualPage = null;
 
   /**
-   * Show the page currently displayed by the Mirador of the manual addition, and enable
+   * Show the page currently displayed by the Mirador of the manual search, and enable
    * its button when there is one.
    *
    * @returns {void}
@@ -269,26 +459,41 @@
   }
 
   /**
-   * Open a IIIF manifest in the Mirador of the manual addition, in single page view, and
+   * Open a IIIF manifest in the Mirador of the manual search, in single page view, and
    * follow the page shown: whenever it changes (previous / next, thumbnails...), its
    * canvas becomes the one that the "Ajouter cette page" button adds.
    *
    * @param {string} manifestId - URL of the IIIF manifest.
+   * @param {string|null} [canvasId] - Canvas to show first; otherwise the page whose label
+   *   has the folio of the source image (see findFolioCanvas), else the first page.
    * @returns {Promise<void>}
    */
-  async function openManifest(manifestId) {
+  async function openManifest(manifestId, canvasId = null) {
     try {
       await loadMirador();
     } catch (error) {
       alert("Mirador n'a pas pu être chargé.");
       return;
     }
+    const opened = document.getElementById("manifest-opened");
+    opened.textContent = `Ouverture de ${manifestId}…`;
+    let where = "";
+    if (!canvasId) {
+      const page = await findFolioCanvas(manifestId);
+      if (page) {
+        canvasId = page.id;
+        where = ` — ouvert à la page « ${page.label} », d'après le folio ${FOLIO}`;
+      }
+    }
+    opened.textContent = `Manifeste ouvert : ${manifestId}${where}`;
     // A new element for each manifest, Mirador taking over the one it is given.
     const old = document.getElementById("manual-viewer");
     old.replaceWith(Object.assign(old.cloneNode(false), { id: "manual-viewer" }));
+    const win = { manifestId, view: "single", thumbnailNavigationPosition: "far-bottom" };
+    if (canvasId) win.canvasId = canvasId;
     const mirador = Mirador.viewer({
       id: "manual-viewer",
-      windows: [{ manifestId, view: "single", thumbnailNavigationPosition: "far-bottom" }],
+      windows: [win],
       window: { allowClose: false, allowMaximize: false, sideBarOpen: false, defaultView: "single" },
       workspaceControlPanel: { enabled: false },
     });
@@ -296,17 +501,17 @@
     showManualPage();
     mirador.store.subscribe(() => {
       const state = mirador.store.getState();
-      const canvasId = Object.values(state.windows)[0]?.canvasId;
+      const shown = Object.values(state.windows)[0]?.canvasId;
       const manifest = state.manifests[manifestId]?.json;
-      if (!canvasId || !manifest || manualPage?.canvas === canvasId) return;
-      manualPage = { canvas: canvasId, manifest: manifestId, ...readCanvas(manifest, canvasId) };
+      if (!shown || !manifest || manualPage?.canvas === shown) return;
+      manualPage = { canvas: shown, manifest: manifestId, ...readCanvas(manifest, shown) };
       showManualPage();
     });
   }
 
   /**
    * Add the page shown in Mirador as a candidate of the folio (a valid pair, with the kind
-   * of image checked), then reload the page to show it among the candidates.
+   * of view checked), then reload the page to show it among the candidates.
    *
    * @param {SubmitEvent} event - Submission of the manual addition form.
    * @returns {Promise<void>}
@@ -330,6 +535,29 @@
   // background and open Mirador in the dialog box.
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".viewer").forEach(viewer);
+    // Frames of the source image on the candidates: shown unless hidden by the box,
+    // whose choice is kept in the browser.
+    const boxes = document.getElementById("show-boxes");
+    if (boxes) {
+      try {
+        boxes.checked = localStorage.getItem("source-boxes") !== "hidden";
+      } catch {
+        // Storage unavailable: the frames are shown.
+      }
+      const apply = () => document.body.classList.toggle("hide-boxes", !boxes.checked);
+      apply();
+      boxes.addEventListener("change", () => {
+        apply();
+        try {
+          localStorage.setItem("source-boxes", boxes.checked ? "shown" : "hidden");
+        } catch {
+          // Storage unavailable: the choice is just not kept.
+        }
+      });
+    }
+    document.getElementById("folio-picker").addEventListener("change", (event) => {
+      location.href = event.target.value;
+    });
     for (const link of document.querySelectorAll(".mirador-link")) {
       link.addEventListener("click", openMirador);
     }
@@ -354,28 +582,33 @@
     for (const form of document.querySelectorAll("form.verdict")) {
       form.addEventListener("submit", saveVerdict);
     }
-    for (const form of document.querySelectorAll("form.bookmark")) {
-      form.addEventListener("submit", saveBookmark);
-    }
-    for (const form of document.querySelectorAll("form.annotation")) {
+    for (const form of document.querySelectorAll("form.tags")) {
       form.addEventListener("change", saveAnnotation);
     }
-    // Manual addition: open the manifest asked (at once if the panel is open from the
-    // start, as for a folio without candidate), keep one kind of image at most, add.
+    document.getElementById("comment-form").addEventListener("submit", saveComment);
+    document.getElementById("not-found-form").addEventListener("submit", saveNotFound);
+    // Manual search: open the manifest chosen or pasted (the first known one as soon as
+    // the block is opened), keep one kind of view at most, add the page shown.
     const panel = document.getElementById("manual");
     const manifestForm = document.getElementById("manifest-form");
-    const openAsked = () => {
-      const url = manifestForm.elements.manifest.value.trim();
-      if (url) openManifest(url);
+    const openFirst = () => {
+      const first = document.querySelector("[data-manifest]");
+      if (first) openManifest(first.dataset.manifest);
     };
     manifestForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      openAsked();
+      const text = manifestForm.elements.manifest.value.trim();
+      if (!text) return;
+      const { manifest, canvas } = guessManifest(text);
+      openManifest(manifest, canvas);
     });
+    for (const chip of document.querySelectorAll("[data-manifest]")) {
+      chip.addEventListener("click", () => openManifest(chip.dataset.manifest));
+    }
     panel.addEventListener("toggle", () => {
-      if (panel.open && !manualPage) openAsked();
+      if (panel.open && !manualPage) openFirst();
     }, { once: true });
-    if (panel.open) openAsked();
+    if (panel.open) openFirst();
     const addForm = document.getElementById("manual-add");
     addForm.addEventListener("change", (event) => {
       for (const box of addForm.querySelectorAll("input[name=annotation]")) {
@@ -387,106 +620,204 @@
 </script>
 {% endblock %}
 {% block content %}
-{# Kind of an image (source or candidate), one at most, saved as soon as a box changes
-   (with the button when JavaScript is off). It belongs to the image, so it is shown on
-   every folio having this image. The caller adds the field naming the image. #}
-{% macro annotation_form(current) -%}
-<form class="annotation" method="post" action="{{ url_for('annotate') }}">
+{# Kind of view of an image (source or candidate), one at most, saved as soon as a box
+   changes (with the button when JavaScript is off). It belongs to the image, so it is
+   shown on every folio having this image. The caller adds the field naming the image. #}
+{% macro tags_form(current, kinds) -%}
+<form class="tags" method="post" action="{{ url_for('annotate') }}">
   <input type="hidden" name="manuscript" value="{{ manuscript }}">
   <input type="hidden" name="index" value="{{ index }}">
   {{ caller() }}
-  {% for key, label in annotation_labels.items() %}
-  <label><input type="checkbox" name="annotation" value="{{ key }}" {{ 'checked' if current == key }}> {{ label }}</label>
+  <span class="field-label">Type de vue</span>
+  {% for key in kinds %}
+  <label class="chip tag-{{ key }}" title="{{ annotation_help[key] }}">
+    <input type="checkbox" name="annotation" value="{{ key }}" {{ 'checked' if current == key }}> {{ annotation_labels[key] }}
+  </label>
   {% endfor %}
   <noscript><button>Enregistrer</button></noscript>
 </form>
 {%- endmacro %}
-{# Navigation between the folios of the manuscript. #}
-<nav>
+{# Navigation: back to the list, folio picker (✓ for the folios done), previous / next,
+   and the next folio left to do. #}
+<nav class="folio-nav">
   <a href="{{ url_for('index') }}">← Manuscrits</a>
-  <strong>{{ manuscript }}</strong>
-  <span>folio {{ index + 1 }} / {{ count }}</span>
-  {% if index > 0 %}<a href="{{ url_for('folio', manuscript=manuscript, index=index - 1) }}">‹ Précédent</a>{% endif %}
-  {% if index + 1 < count %}<a href="{{ url_for('folio', manuscript=manuscript, index=index + 1) }}">Suivant ›</a>{% endif %}
+  <strong class="crumb" title="{{ metadata.label if metadata }}">{{ manuscript }}</strong>
+  <label class="folio-picker">Folio
+    <select id="folio-picker" aria-label="Aller au folio">
+      {% for f in folios %}
+      <option value="{{ url_for('folio', manuscript=manuscript, index=loop.index0) }}" {{ 'selected' if loop.index0 == index }}>{{ f.label }}{{ ' ✓' if f.done }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <span class="muted">{{ index + 1 }} / {{ count }}</span>
+  <span class="nav-buttons">
+    {% if index > 0 %}<a class="nav-button" href="{{ url_for('folio', manuscript=manuscript, index=index - 1) }}">‹ Précédent</a>{% endif %}
+    {% if index + 1 < count %}<a class="nav-button" href="{{ url_for('folio', manuscript=manuscript, index=index + 1) }}">Suivant ›</a>{% endif %}
+    {% if next_folio %}
+    <a class="button {{ 'ready' if status.done }}" id="next-todo"
+       href="{{ url_for('folio', manuscript=next_folio[0], index=next_folio[1]) }}">Folio suivant à traiter →</a>
+    {% else %}
+    <span class="muted">Tous les autres folios sont traités.</span>
+    {% endif %}
+  </span>
 </nav>
+<div class="status {{ 'done' if status.done }}" id="folio-status" aria-live="polite">
+  {% include "_status.html" %}
+</div>
 <main class="compare">
-  {# The "marked" class shows the elements of a bookmarked folio (.if-marked) and hides
-     the others (.if-unmarked). #}
-  <section class="source {{ 'marked' if bookmark }}">
-    <h2>Source : {{ folio.folio }} <span class="bookmarked if-marked">★ mis de côté</span></h2>
-    <p class="meta">{{ folio.id }} · alhoma {{ folio.alhoma_id }}</p>
-    {# Bookmark of the folio, with an optional note; it does not affect the verdicts. #}
-    <form class="bookmark" method="post" action="{{ url_for('bookmark') }}">
-      <input type="hidden" name="manuscript" value="{{ manuscript }}">
-      <input type="hidden" name="index" value="{{ index }}">
-      <input name="note" value="{{ bookmark.note if bookmark }}" placeholder="Note (facultative)">
-      <button name="action" value="add" class="if-unmarked">☆ Mettre de côté</button>
-      <button name="action" value="add" class="if-marked">Mettre à jour</button>
-      <button name="action" value="remove" class="if-marked">Retirer</button>
-    </form>
+  {# Left column: the source image, its kind of view and the comment of the folio. #}
+  <section class="source box" aria-labelledby="source-title">
+    <header class="box-head">
+      <h2 id="source-title">Image source <span class="sub">base Images (EHESS)</span></h2>
+      {% if metadata and metadata.label %}
+      <p class="manuscript-name">{{ metadata.label }}</p>
+      {% endif %}
+      <p class="meta">Folio <strong>{{ folio.folio }}</strong> · {{ folio.id }} · alhoma {{ folio.alhoma_id }}
+        {%- if metadata and (metadata.biblissima or metadata.links) %}
+        · <span class="nowrap">Biblissima : {{ metadata.biblissima or manuscript }}
+        {%- for link in metadata.links %} <a href="{{ link }}" target="_blank" rel="noopener" title="Notice Biblissima">↗</a>{% endfor %}</span>
+        {%- endif %}
+      </p>
+    </header>
+    {% if has_source %}
     <div class="viewer" data-sources='{{ source_tiles|tojson }}' data-image-input="source-image"></div>
-    {% call annotation_form(source_annotation) %}
+    {% call tags_form(source_annotation, source_kinds) %}
     <input type="hidden" name="image" id="source-image" value="{{ source_image }}">
     {% endcall %}
+    {% else %}
+    <p class="missing">Ce folio n'a pas d'image dans la base Images.</p>
+    {% endif %}
+    {# Comment of the folio, signed with the initials of its author. #}
+    {# Indexing of the source image in the base (TIMEL labels), by root of the thesaurus. #}
+    {% if labels %}
+    <details class="timel" open>
+      <summary>Indexation TIMEL <span class="badge">{{ labels|map(attribute=1)|map("length")|sum }}</span></summary>
+      {% for root, items in labels %}
+      <p class="timel-group">
+        <span class="field-label">{{ root }}</span>
+        {% for item in items %}<span class="label-chip" title="{{ item.path }}">{{ item.label }}</span>{% endfor %}
+      </p>
+      {% endfor %}
+    </details>
+    {% endif %}
+    <details class="comment" {{ 'open' if comment }}>
+      <summary>Commentaire <span class="badge" id="comment-badge" {{ 'hidden' if not comment }}>1</span></summary>
+      <form class="comment-form" id="comment-form" method="post" action="{{ url_for('bookmark') }}">
+        <input type="hidden" name="manuscript" value="{{ manuscript }}">
+        <input type="hidden" name="index" value="{{ index }}">
+        <label class="initials">Vos initiales
+          <input name="initials" value="{{ comment.initials if comment else initials }}" required maxlength="12"
+                 pattern="[^=@\s]+" placeholder="ex. LC" autocomplete="off">
+        </label>
+        <textarea name="comment" rows="3" required aria-label="Commentaire"
+                  placeholder="Ex. : la source est une double page, seul le recto a été trouvé.">{{ comment.text if comment }}</textarea>
+        <p class="meta" id="comment-saved">{% if comment %}Enregistré par {{ comment.initials or '—' }} le {{ comment.timestamp[:10] }}.{% endif %}</p>
+        <div class="row">
+          <button name="action" value="save">Enregistrer le commentaire</button>
+          <button name="action" value="remove" class="secondary" formnovalidate {{ 'hidden' if not comment }}>Supprimer</button>
+        </div>
+      </form>
+    </details>
   </section>
-  <section class="candidates">
-  {% for c in candidates %}
-    {# The id lets other pages link to a candidate (e.g. the mosaic of the pairs not valid). #}
-    <article class="candidate {{ c.verdict or '' }}" id="candidate-{{ loop.index0 }}">
-      <h2>
-        {{ c.label }}
-        <span class="score">— {{ 'score %.3f'|format(c.score) if c.score is not none else 'sans score' }}</span>
-        {% if c.manual %}<span class="manual-badge">ajouté à la main</span>{% endif %}
-      </h2>
-      <p class="meta">
-        <a href="{{ c.id }}" target="_blank">canvas</a>
-        {% if c.manifest %} · <a href="{{ c.manifest }}" target="_blank">manifeste</a>
-        · <a class="mirador-link" target="_blank"
-             href="{{ url_for('mirador', manuscript=manuscript, index=index, position=loop.index0) }}">feuilleter le manuscrit</a>
-        {% endif %}
-      </p>
-      <div class="viewer" data-sources='{{ c.tiles|tojson }}'></div>
-      {% call annotation_form(c.annotation) %}
-      <input type="hidden" name="target" value="{{ c.id }}">
-      {% endcall %}
-      {# One form per candidate: the clicked button sends the verdict. #}
-      <form class="verdict" method="post" action="{{ url_for('verify') }}">
-        <input type="hidden" name="manuscript" value="{{ manuscript }}">
-        <input type="hidden" name="index" value="{{ index }}">
-        <input type="hidden" name="target" value="{{ c.id }}">
-        <button name="verification" value="valid" class="{{ 'selected' if c.verdict == 'valid' }}">Valid</button>
-        <button name="verification" value="not_valid" class="{{ 'selected' if c.verdict == 'not_valid' }}">Not valid</button>
-      </form>
-      {% if c.manual %}
-      {# A candidate added by hand can be taken away (its verdicts stay in their file). #}
-      <form class="manual-remove" method="post" action="{{ url_for('remove_manual') }}">
-        <input type="hidden" name="manuscript" value="{{ manuscript }}">
-        <input type="hidden" name="index" value="{{ index }}">
-        <input type="hidden" name="canvas" value="{{ c.id }}">
-        <button>Retirer ce candidat ajouté à la main</button>
-      </form>
+  {# Right column: the candidates, then the manual search of another view. #}
+  <section class="candidates-col" aria-labelledby="candidates-title">
+    <h2 class="col-title" id="candidates-title">
+      Candidats proposés <span class="count">{{ candidates|length }}</span>
+      <span class="sub">vues trouvées dans les bibliothèques numériques</span>
+      {% if candidates|selectattr("position")|list %}
+      <label class="boxes-toggle" title="Cadre pointillé : position de l'image source dans la vue, calculée par le prestataire">
+        <input type="checkbox" id="show-boxes" checked> Montrer où se trouve l'image source
+      </label>
       {% endif %}
-    </article>
-  {% else %}
-    <p class="empty">Aucun canvas candidat pour ce folio.</p>
-  {% endfor %}
-    {# Manual addition: leaf through a IIIF manifest in Mirador and add the page shown as a
-       candidate (valid pair) with the kind of its image. Open from the start when the
-       folio has no candidate. #}
-    <details class="manual" id="manual" {{ 'open' if not candidates }}>
-      <summary>Ajouter un candidat manuellement</summary>
-      <p class="meta">
-        Feuilletez un manifeste IIIF : la page affichée par Mirador peut être ajoutée comme
-        candidat de ce folio (paire validée), avec le type de son image.
+    </h2>
+    <div class="candidates">
+    {% for c in candidates %}
+      {# The id lets other pages link to a candidate (e.g. the mosaic of the rejected pairs). #}
+      <article class="candidate {{ c.verdict or '' }}" id="candidate-{{ loop.index0 }}">
+        <header class="box-head">
+          <h3>Candidat {{ loop.index }} · {{ c.label or "sans libellé" }}</h3>
+          <p class="meta">
+            {{ c.library }} · {{ ('score %.2f'|format(c.score))|replace('.', ',') if c.score is not none else 'sans score' }}
+            {% if c.manual %}<span class="manual-badge">ajouté à la main</span>{% endif %}
+          </p>
+          {% if c.position %}
+          <p class="meta position {{ c.position.framing }}">
+            <span class="position-mark" aria-hidden="true"></span>
+            {{ framing_labels[c.position.framing]|capitalize }} · {{ (c.position.visible * 100)|round|int }} % de la source visible
+          </p>
+          {% endif %}
+        </header>
+        <div class="viewer" data-sources='{{ c.tiles|tojson }}'{% if c.position %} data-bbox='{{ c.position.bbox|tojson }}'{{ ' data-partial' if c.position.framing == 'partial' }}{% endif %}></div>
+        {# One form per candidate: the clicked button sends the verdict. #}
+        <form class="verdict" method="post" action="{{ url_for('verify') }}">
+          <input type="hidden" name="manuscript" value="{{ manuscript }}">
+          <input type="hidden" name="index" value="{{ index }}">
+          <input type="hidden" name="target" value="{{ c.id }}">
+          <span class="field-label">Verdict</span>
+          <button name="verification" value="valid" class="{{ 'selected' if c.verdict == 'valid' }}">✓ Valide</button>
+          <button name="verification" value="not_valid" class="{{ 'selected' if c.verdict == 'not_valid' }}">✕ Non valide</button>
+        </form>
+        {% call tags_form(c.annotation, annotation_labels.keys()) %}
+        <input type="hidden" name="target" value="{{ c.id }}">
+        {% endcall %}
+        <p class="links">
+          {% if c.manifest %}
+          <a class="mirador-link" target="_blank"
+             href="{{ url_for('mirador', manuscript=manuscript, index=index, position=loop.index0) }}">Feuilleter le manuscrit</a> ·
+          <a href="{{ c.manifest }}" target="_blank">manifeste</a> ·
+          {% endif %}
+          <a href="{{ c.id }}" target="_blank">canvas</a>
+        </p>
+        {% if c.manual %}
+        {# A candidate added by hand can be taken away (its verdicts stay in their file). #}
+        <form class="manual-remove" method="post" action="{{ url_for('remove_manual') }}">
+          <input type="hidden" name="manuscript" value="{{ manuscript }}">
+          <input type="hidden" name="index" value="{{ index }}">
+          <input type="hidden" name="canvas" value="{{ c.id }}">
+          <button class="secondary">Retirer ce candidat ajouté à la main</button>
+        </form>
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="empty">Aucun candidat proposé pour ce folio : cherchez une vue dans le bloc ci-dessous.</p>
+    {% endfor %}
+    </div>
+    {# Manual search: leaf through a IIIF manifest in Mirador and add the page shown as a
+       candidate (valid pair) with its kind of view, or declare the folio without any view
+       found. Open from the start when the folio has no valid candidate left to find. #}
+    <details class="manual box {{ 'has-valid' if status.valid }}" id="manual" {{ 'open' if status.search }}>
+      <summary>Chercher une autre vue <span class="sub">ajouter un candidat à la main</span></summary>
+      <p class="help">
+        À utiliser quand aucun candidat n'est bon, ou quand une meilleure vue existe : folio
+        entier plutôt qu'un détail, vue en couleur, page simple plutôt qu'une double page,
+        autre numérisation du manuscrit.
       </p>
+      {% if no_candidate %}
+      <p class="help notice">
+        L'appariement automatique n'a trouvé <strong>aucun candidat</strong> pour ce manuscrit :
+        cherchez les vues dans ses manifestes, proposés ci-dessous (le premier est déjà ouvert).
+      </p>
+      {% endif %}
+      {% if manifests %}
+      <div class="manifest-choices">
+        <span class="field-label">Manifestes de ce manuscrit</span>
+        {% for m in manifests %}
+        {% if m.candidates %}{% set hint = m.candidates ~ " candidat" ~ ("s" if m.candidates > 1 else "") %}
+        {% elif m.tested %}{% set hint = "aucun candidat" %}
+        {% else %}{% set hint = "non testé" %}{% endif %}
+        <button type="button" class="chip {{ 'untested' if not m.tested }}" data-manifest="{{ m.url }}"
+                title="{{ m.url }}{{ ' — le prestataire n’a pas pu tester ce manifeste (inaccessible) : à vérifier à la main' if not m.tested }}">
+          {{ m.library }} · {{ m.short }} <span class="chip-hint">{{ hint }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
       <form class="manifest-form" id="manifest-form">
-        <input name="manifest" value="{{ manifests[0] if manifests }}" list="known-manifests"
-               placeholder="URL d'un manifeste IIIF" aria-label="URL du manifeste IIIF">
-        <datalist id="known-manifests">
-          {% for url in manifests %}<option value="{{ url }}">{% endfor %}
-        </datalist>
+        <input name="manifest" aria-label="Adresse d'un manifeste IIIF ou d'une page de bibliothèque numérique"
+               placeholder="Autre numérisation : adresse d'un manifeste IIIF, ou d'une page Gallica, Vaticane, Bodleian, BSB…">
         <button>Ouvrir</button>
       </form>
+      <p class="meta" id="manifest-opened"></p>
       <div class="manual-viewer" id="manual-viewer"></div>
       <form class="manual-add" id="manual-add" method="post" action="{{ url_for('add_manual') }}">
         <input type="hidden" name="manuscript" value="{{ manuscript }}">
@@ -495,10 +826,21 @@
         <input type="hidden" name="{{ name }}">
         {% endfor %}
         <span class="manual-current">Page affichée : <strong id="manual-label">—</strong></span>
-        {% for key, label in annotation_labels.items() %}
-        <label><input type="checkbox" name="annotation" value="{{ key }}"> {{ label }}</label>
+        <span class="field-label">Type de vue</span>
+        {% for key, text in annotation_labels.items() %}
+        <label class="chip tag-{{ key }}" title="{{ annotation_help[key] }}"><input type="checkbox" name="annotation" value="{{ key }}"> {{ text }}</label>
         {% endfor %}
-        <button id="manual-button" disabled>Ajouter cette page comme candidat</button>
+        <button id="manual-button" disabled>Ajouter cette page comme candidat valide</button>
+      </form>
+      {# Without any valid candidate, the folio can be declared without any view found. #}
+      <form class="not-found" id="not-found-form" method="post" action="{{ url_for('not_found') }}">
+        <input type="hidden" name="manuscript" value="{{ manuscript }}">
+        <input type="hidden" name="index" value="{{ index }}">
+        <span id="not-found-text">
+          {%- if not_found %}Folio déclaré introuvable le {{ not_found.timestamp[:10] }}.{% else %}Rien trouvé après recherche ?{% endif -%}
+        </span>
+        <button name="action" value="add" class="secondary" {{ 'hidden' if not_found }}>Déclarer le folio introuvable</button>
+        <button name="action" value="remove" class="secondary" {{ 'hidden' if not not_found }}>Annuler</button>
       </form>
     </details>
   </section>

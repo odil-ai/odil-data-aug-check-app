@@ -8,78 +8,69 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0380",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0379",
         "@type": "sc:Canvas",
-        "label": "188r",
+        "label": "187v",
         "width": 2917,
         "height": 3721,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/anno0380",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/anno0379",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/img0380",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/img0379",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1341/Vat.lat.1341_0380_fa_0188r.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1341/Vat.lat.1341_0379_fa_0187v.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
               "width": 2917,
               "height": 3721
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0380"
+            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0379"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1341/thumb/Vat.lat.1341_0380_fa_0188r.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1341/thumb/Vat.lat.1341_0379_fa_0187v.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
           "width": 117,
           "height": 150
         },
-        "canvas_index": 379,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0381",
-        "@type": "sc:Canvas",
-        "label": "188v",
-        "width": 2917,
-        "height": 3721,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/anno0381",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/res/img0381",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1341/Vat.lat.1341_0381_fa_0188v.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2917,
-              "height": 3721
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/canvas/p0381"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1341/thumb/Vat.lat.1341_0381_fa_0188v.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 117,
-          "height": 150
-        },
-        "canvas_index": 380,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/manifest.json",
+        "canvas_index": 378,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1341/Vat.lat.1341_0379_fa_0187v.jp2",
+          "score": 0.9063414634146342,
+          "bbox": [
+            169,
+            397,
+            478,
+            626
+          ],
+          "inliers": 173,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Vat.lat.1341/manifest.json": [
+        384,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383
+      ]
+    }
   }
 ]

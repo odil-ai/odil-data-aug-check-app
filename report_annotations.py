@@ -3,10 +3,10 @@
 """Report on the annotations of the images saved by the app.
 
 Reads ``storage/annotations.tsv`` (columns ``image_iiif`` and ``annotation``) and prints the
-number of annotated images by kind (plain, detail, double page), for the source images
-and the candidate images, with the share of each kind. When the ``manuscript_folios/``
-directory is available, it also gives how many of the source and candidate images are
-annotated.
+number of annotated images by kind of view (whole folio, detail, double page, detail of
+a detail), for the source images and the candidate images, with the share of each kind.
+When the ``manuscript_folios/`` directory is available, it also gives how many of the
+source and candidate images are annotated.
 
 An image is a source image when its identifier is on the IIIF server of the source
 images (:data:`SOURCE_IIIF`), a candidate image otherwise, as on the home page of the app.
@@ -29,7 +29,12 @@ BASE_DIR = Path(__file__).parent
 # Same values as in app.py: IIIF server of the source images, labels of the kinds of
 # image in display order.
 SOURCE_IIIF = "https://iiif.chartes.psl.eu/images/ahloma_images"
-LABELS = {"plain": "Plain", "detail": "Détail", "double_page": "Double page"}
+LABELS = {
+    "plain": "Folio entier",
+    "detail": "Détail",
+    "double_page": "Double page",
+    "detail_zoom": "Détail du détail",
+}
 # Former names of kinds of image, counted under their new name (as in app.py).
 LEGACY = {"folio": "plain"}
 
@@ -146,7 +151,7 @@ def report(counts: Counter, images: tuple[int, int] | None) -> str:
     sources = sum(n for (_, is_source), n in counts.items() if is_source)
     candidates = sum(counts.values()) - sources
     total = sources + candidates
-    row = "  {:<14}{:>9}{:>11}{:>9}  {:>8}"
+    row = "  {:<18}{:>9}{:>11}{:>9}  {:>8}"
     lines = [row.format("", "Sources", "Candidats", "Total", "Part")]
     for kind in kinds:
         n_source, n_candidate = counts[kind, True], counts[kind, False]
@@ -156,7 +161,7 @@ def report(counts: Counter, images: tuple[int, int] | None) -> str:
                 LABELS.get(kind, kind), num(n_source), num(n_candidate), num(n), pct(n, total)
             )
         )
-    lines.append("  " + "-" * 53)
+    lines.append("  " + "-" * 57)
     lines.append(row.format("Total", num(sources), num(candidates), num(total), ""))
     if images is not None:
         lines.append(

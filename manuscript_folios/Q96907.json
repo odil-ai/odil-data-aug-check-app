@@ -8,42 +8,6 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/canvas/p0363",
-        "@type": "sc:Canvas",
-        "label": "164r",
-        "width": 2107,
-        "height": 3092,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/res/anno0363",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/res/img0363",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1994/Vat.lat.1994_0363_fa_0164r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2107,
-              "height": 3092
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/canvas/p0363"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1994/thumb/Vat.lat.1994_0363_fa_0164r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 107,
-          "height": 150
-        },
-        "canvas_index": 362,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/manifest.json"
-      },
-      {
         "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/canvas/p0364",
         "@type": "sc:Canvas",
         "label": "164v",
@@ -76,10 +40,85 @@
           "width": 107,
           "height": 150
         },
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/manifest.json",
         "canvas_index": 363,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1994/Vat.lat.1994_0364_fa_0164v.jp2",
+          "score": 0.9539641943734015,
+          "bbox": [
+            150,
+            335,
+            752,
+            777
+          ],
+          "inliers": 722,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/canvas/p0365",
+        "@type": "sc:Canvas",
+        "label": "165r",
+        "width": 2107,
+        "height": 3092,
+        "images": [
+          {
+            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/res/anno0365",
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/res/img0365",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1994/Vat.lat.1994_0365_fa_0165r.jp2",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              },
+              "width": 2107,
+              "height": 3092
+            },
+            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/canvas/p0365"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1994/thumb/Vat.lat.1994_0365_fa_0165r.tif.jpg",
+          "@type": "dctypes:Image",
+          "format": "image/jpeg",
+          "width": 107,
+          "height": 150
+        },
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/manifest.json",
+        "canvas_index": 364,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1994/Vat.lat.1994_0365_fa_0165r.jp2",
+          "score": 0.6516129032258065,
+          "bbox": [
+            -746,
+            264,
+            184,
+            840
+          ],
+          "inliers": 65,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Vat.lat.1994/manifest.json": [
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369
+      ]
+    }
   }
 ]

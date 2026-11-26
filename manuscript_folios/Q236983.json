@@ -8,87 +8,6 @@
     },
     "canvases": [
       {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f119",
-        "label": "58r",
-        "height": 4929,
-        "width": 3037,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f119",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119"
-              },
-              "height": 4929,
-              "width": 3037,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f119.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 118,
-        "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119",
-          "score": 0.973109243697479,
-          "bbox": [
-            29,
-            -1,
-            632,
-            374
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287949",
-        "@type": "sc:Canvas",
-        "label": "f. 057v - 058",
-        "height": 5412,
-        "width": 7216,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 5412,
-              "width": 7216,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287949"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
-        "canvas_index": 61,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv",
-          "score": 0.8850574712643678,
-          "bbox": [
-            551,
-            27,
-            963,
-            283
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402698",
         "@type": "sc:Canvas",
         "label": "f. 058 - vue 2",
@@ -117,13 +36,14 @@
         "canvas_index": 118,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v61v1w9c1vvq",
-          "score": 0.9829867674858223,
+          "score": 0.9825396825396826,
           "bbox": [
             -18,
             -7,
             1020,
             641
           ],
+          "inliers": 2569,
           "from_label_identification": true
         }
       },
@@ -156,68 +76,17 @@
         "canvas_index": 117,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vqt9t3piqiwx",
-          "score": 0.9548387096774194,
+          "score": 0.9564142194744977,
           "bbox": [
-            56,
+            55,
             9,
             628,
             365
           ],
+          "inliers": 600,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        112,
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_3ef82c",
-      "folio": "58R",
-      "alhoma_id": "6232",
-      "filename": "ahloma_002840096003389792_3ef82c.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f119",
         "label": "58r",
@@ -250,13 +119,14 @@
         "canvas_index": 118,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119",
-          "score": 0.9461794019933555,
+          "score": 0.9677479147358665,
           "bbox": [
+            29,
             -1,
-            613,
-            584,
-            969
+            632,
+            374
           ],
+          "inliers": 1021,
           "from_label_identification": true
         }
       },
@@ -289,16 +159,69 @@
         "canvas_index": 61,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv",
-          "score": 0.836046511627907,
+          "score": 0.8984251968503937,
           "bbox": [
-            533,
-            448,
-            932,
-            689
+            551,
+            27,
+            963,
+            283
           ],
+          "inliers": 211,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_3ef82c",
+      "folio": "58R",
+      "alhoma_id": "6232",
+      "filename": "ahloma_002840096003389792_3ef82c.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402699",
         "@type": "sc:Canvas",
@@ -328,13 +251,14 @@
         "canvas_index": 119,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v5v4zh4yo7ph",
-          "score": 0.98,
+          "score": 0.9807829181494662,
           "bbox": [
             -41,
             38,
             1011,
             669
           ],
+          "inliers": 1632,
           "from_label_identification": true
         }
       },
@@ -367,33 +291,102 @@
         "canvas_index": 117,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vqt9t3piqiwx",
-          "score": 0.9069252077562328,
+          "score": 0.9142857142857143,
           "bbox": [
             33,
             593,
             586,
             928
           ],
+          "inliers": 300,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f119",
+        "label": "58r",
+        "height": 4929,
+        "width": 3037,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f119",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119"
+              },
+              "height": 4929,
+              "width": 3037,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f119.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
+        "canvas_index": 118,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f119",
+          "score": 0.9491694352159468,
+          "bbox": [
+            -1,
+            613,
+            583,
+            969
+          ],
+          "inliers": 551,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287949",
+        "@type": "sc:Canvas",
+        "label": "f. 057v - 058",
+        "height": 5412,
+        "width": 7216,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 5412,
+              "width": 7216,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287949"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
+        "canvas_index": 61,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9f0p80irrrv",
+          "score": 0.8518072289156626,
+          "bbox": [
+            533,
+            448,
+            932,
+            689
+          ],
+          "inliers": 125,
           "from_label_identification": true
         }
       }
     ],
     "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        112,
-        113,
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124
-      ],
       "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
         64,
         65,
@@ -419,6 +412,21 @@
         121,
         122,
         123
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124
       ]
     }
   },
@@ -430,87 +438,6 @@
       "filename": "ahloma_002840096003389792_10d877.jpg"
     },
     "canvases": [
-      {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f120",
-        "label": "58v",
-        "height": 5000,
-        "width": 2998,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f120",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120"
-              },
-              "height": 5000,
-              "width": 2998,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f120.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 119,
-        "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120",
-          "score": 0.9404651162790698,
-          "bbox": [
-            34,
-            266,
-            588,
-            557
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287950",
-        "@type": "sc:Canvas",
-        "label": "f. 058v - 059",
-        "height": 5412,
-        "width": 7216,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 5412,
-              "width": 7216,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287950"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
-        "canvas_index": 62,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
-          "score": 0.8697674418604651,
-          "bbox": [
-            123,
-            211,
-            506,
-            413
-          ],
-          "from_label_identification": true
-        }
-      },
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402701",
         "@type": "sc:Canvas",
@@ -540,13 +467,14 @@
         "canvas_index": 121,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v4yxeaza6pg2",
-          "score": 0.984938524590164,
+          "score": 0.9852760736196319,
           "bbox": [
             -12,
             70,
             1017,
             604
           ],
+          "inliers": 1908,
           "from_label_identification": true
         }
       },
@@ -579,68 +507,17 @@
         "canvas_index": 120,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vhjl72bpy9w0",
-          "score": 0.9238307349665924,
+          "score": 0.9175166297117516,
           "bbox": [
             66,
             270,
             605,
             553
           ],
+          "inliers": 389,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_b7bcac",
-      "folio": "58V",
-      "alhoma_id": "6234",
-      "filename": "ahloma_002840096003389792_b7bcac.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f120",
         "label": "58v",
@@ -673,13 +550,14 @@
         "canvas_index": 119,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120",
-          "score": 0.974468085106383,
+          "score": 0.9443585780525502,
           "bbox": [
-            22,
-            665,
-            576,
-            971
+            34,
+            266,
+            588,
+            557
           ],
+          "inliers": 587,
           "from_label_identification": true
         }
       },
@@ -712,16 +590,69 @@
         "canvas_index": 62,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
-          "score": 0.8941176470588235,
+          "score": 0.8523076923076923,
           "bbox": [
-            114,
-            487,
-            498,
-            699
+            123,
+            211,
+            507,
+            413
           ],
+          "inliers": 98,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_b7bcac",
+      "folio": "58V",
+      "alhoma_id": "6234",
+      "filename": "ahloma_002840096003389792_b7bcac.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402702",
         "@type": "sc:Canvas",
@@ -751,13 +682,14 @@
         "canvas_index": 122,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vtfjyd753pmm",
-          "score": 0.9854238968765493,
+          "score": 0.981988188976378,
           "bbox": [
             -3,
             75,
             1051,
             656
           ],
+          "inliers": 1971,
           "from_label_identification": true
         }
       },
@@ -790,108 +722,57 @@
         "canvas_index": 120,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vhjl72bpy9w0",
-          "score": 0.9447495961227786,
+          "score": 0.953322528363047,
           "bbox": [
             52,
             661,
-            595,
+            594,
             961
           ],
+          "inliers": 569,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        114,
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_b4393f",
-      "folio": "59R",
-      "alhoma_id": "6235",
-      "filename": "ahloma_002840096003389792_b4393f.jpg"
-    },
-    "canvases": [
+      },
       {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f121",
-        "label": "59r",
-        "height": 4989,
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f120",
+        "label": "58v",
+        "height": 5000,
         "width": 2998,
         "images": [
           {
             "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f121",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f120",
             "resource": {
               "format": "image/jpeg",
               "service": {
                 "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
                 "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121"
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120"
               },
-              "height": 4989,
+              "height": 5000,
               "width": 2998,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121/full/full/0/native.jpg",
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120/full/full/0/native.jpg",
               "@type": "dctypes:Image"
             },
             "@type": "oa:Annotation"
           }
         ],
         "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f121.thumbnail"
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f120.thumbnail"
         },
         "@type": "sc:Canvas",
         "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 120,
+        "canvas_index": 119,
         "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121",
-          "score": 0.968659793814433,
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f120",
+          "score": 0.9736401673640167,
           "bbox": [
-            32,
-            244,
-            578,
-            582
+            22,
+            665,
+            576,
+            971
           ],
+          "inliers": 914,
           "from_label_identification": true
         }
       },
@@ -924,16 +805,70 @@
         "canvas_index": 62,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
-          "score": 0.8694656488549619,
+          "score": 0.9037037037037037,
           "bbox": [
-            557,
-            196,
-            935,
-            431
+            114,
+            487,
+            498,
+            699
           ],
+          "inliers": 204,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_b4393f",
+      "folio": "59R",
+      "alhoma_id": "6235",
+      "filename": "ahloma_002840096003389792_b4393f.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402704",
         "@type": "sc:Canvas",
@@ -963,13 +898,14 @@
         "canvas_index": 124,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vlfokpu96w2l",
-          "score": 0.9846502590673575,
+          "score": 0.9852188006482983,
           "bbox": [
             -18,
             9,
             1036,
             656
           ],
+          "inliers": 3009,
           "from_label_identification": true
         }
       },
@@ -1002,68 +938,17 @@
         "canvas_index": 123,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vbuonjnwfn1e",
-          "score": 0.9425904317386231,
+          "score": 0.9397849462365592,
           "bbox": [
             71,
             276,
             595,
             598
           ],
+          "inliers": 753,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        115,
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_bf0564",
-      "folio": "59R",
-      "alhoma_id": "6236",
-      "filename": "ahloma_002840096003389792_bf0564.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f121",
         "label": "59r",
@@ -1096,13 +981,14 @@
         "canvas_index": 120,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121",
-          "score": 0.9763952424519671,
+          "score": 0.9648275862068966,
           "bbox": [
-            39,
-            619,
-            571,
-            968
+            31,
+            244,
+            578,
+            582
           ],
+          "inliers": 1365,
           "from_label_identification": true
         }
       },
@@ -1135,16 +1021,69 @@
         "canvas_index": 62,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
-          "score": 0.8702702702702703,
+          "score": 0.8544776119402986,
           "bbox": [
-            562,
-            456,
-            930,
-            698
+            557,
+            196,
+            935,
+            431
           ],
+          "inliers": 203,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_bf0564",
+      "folio": "59R",
+      "alhoma_id": "6236",
+      "filename": "ahloma_002840096003389792_bf0564.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402705",
         "@type": "sc:Canvas",
@@ -1174,13 +1113,14 @@
         "canvas_index": 125,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vg1zo62dtopo",
-          "score": 0.99,
+          "score": 0.9880817253121452,
           "bbox": [
             -2,
             1,
             1028,
             674
           ],
+          "inliers": 3454,
           "from_label_identification": true
         }
       },
@@ -1213,33 +1153,102 @@
         "canvas_index": 123,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vbuonjnwfn1e",
-          "score": 0.9300546448087431,
+          "score": 0.938121546961326,
           "bbox": [
             86,
             636,
             592,
             966
           ],
+          "inliers": 487,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f121",
+        "label": "59r",
+        "height": 4989,
+        "width": 2998,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f121",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121"
+              },
+              "height": 4989,
+              "width": 2998,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f121.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
+        "canvas_index": 120,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f121",
+          "score": 0.9785123966942149,
+          "bbox": [
+            39,
+            619,
+            571,
+            968
+          ],
+          "inliers": 1050,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287950",
+        "@type": "sc:Canvas",
+        "label": "f. 058v - 059",
+        "height": 5412,
+        "width": 7216,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 5412,
+              "width": 7216,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287950"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
+        "canvas_index": 62,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vozeh45ptyqz",
+          "score": 0.8611353711790393,
+          "bbox": [
+            562,
+            456,
+            930,
+            697
+          ],
+          "inliers": 176,
           "from_label_identification": true
         }
       }
     ],
     "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ],
       "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
         64,
         65,
@@ -1265,6 +1274,21 @@
         123,
         124,
         125
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
       ]
     }
   },
@@ -1276,87 +1300,6 @@
       "filename": "ahloma_002840096003389792_02e6bf.jpg"
     },
     "canvases": [
-      {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f122",
-        "label": "59v",
-        "height": 5016,
-        "width": 2998,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f122",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122"
-              },
-              "height": 5016,
-              "width": 2998,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f122.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 121,
-        "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122",
-          "score": 0.9650684931506849,
-          "bbox": [
-            37,
-            290,
-            567,
-            587
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287951",
-        "@type": "sc:Canvas",
-        "label": "f. 059v - 060",
-        "height": 5412,
-        "width": 7216,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 5412,
-              "width": 7216,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287951"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
-        "canvas_index": 63,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
-          "score": 0.8494382022471911,
-          "bbox": [
-            125,
-            231,
-            493,
-            438
-          ],
-          "from_label_identification": true
-        }
-      },
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402707",
         "@type": "sc:Canvas",
@@ -1386,13 +1329,14 @@
         "canvas_index": 127,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vqtfk3lh67x7",
-          "score": 0.9872890484739677,
+          "score": 0.9874684911775297,
           "bbox": [
             2,
-            59,
+            60,
             1032,
             645
           ],
+          "inliers": 2719,
           "from_label_identification": true
         }
       },
@@ -1425,68 +1369,17 @@
         "canvas_index": 126,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdc708noa19p",
-          "score": 0.9404195804195804,
+          "score": 0.9432664756446991,
           "bbox": [
             77,
             294,
             593,
             585
           ],
+          "inliers": 632,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_43e801",
-      "folio": "59V",
-      "alhoma_id": "6238",
-      "filename": "ahloma_002840096003389792_43e801.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f122",
         "label": "59v",
@@ -1519,13 +1412,14 @@
         "canvas_index": 121,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122",
-          "score": 0.9688202247191011,
+          "score": 0.9698178664353859,
           "bbox": [
-            48,
-            638,
-            580,
-            987
+            37,
+            290,
+            567,
+            587
           ],
+          "inliers": 1095,
           "from_label_identification": true
         }
       },
@@ -1558,16 +1452,69 @@
         "canvas_index": 63,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
-          "score": 0.8772727272727272,
+          "score": 0.8464,
           "bbox": [
-            132,
-            473,
-            502,
-            715
+            125,
+            231,
+            493,
+            438
           ],
+          "inliers": 186,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_43e801",
+      "folio": "59V",
+      "alhoma_id": "6238",
+      "filename": "ahloma_002840096003389792_43e801.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402708",
         "@type": "sc:Canvas",
@@ -1597,13 +1544,14 @@
         "canvas_index": 128,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7leaz8zpwc1",
-          "score": 0.9863710113574905,
+          "score": 0.9858651502843218,
           "bbox": [
             -24,
             -4,
             1023,
             682
           ],
+          "inliers": 3606,
           "from_label_identification": true
         }
       },
@@ -1636,108 +1584,57 @@
         "canvas_index": 126,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdc708noa19p",
-          "score": 0.9498257839721255,
+          "score": 0.954225352112676,
           "bbox": [
             86,
             636,
             607,
             977
           ],
+          "inliers": 787,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        116,
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_7c7967",
-      "folio": "60R",
-      "alhoma_id": "6239",
-      "filename": "ahloma_002840096003389792_7c7967.jpg"
-    },
-    "canvases": [
+      },
       {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f123",
-        "label": "60r",
-        "height": 4998,
-        "width": 2932,
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f122",
+        "label": "59v",
+        "height": 5016,
+        "width": 2998,
         "images": [
           {
             "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f123",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f122",
             "resource": {
               "format": "image/jpeg",
               "service": {
                 "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
                 "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123"
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122"
               },
-              "height": 4998,
-              "width": 2932,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123/full/full/0/native.jpg",
+              "height": 5016,
+              "width": 2998,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122/full/full/0/native.jpg",
               "@type": "dctypes:Image"
             },
             "@type": "oa:Annotation"
           }
         ],
         "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f123.thumbnail"
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f122.thumbnail"
         },
         "@type": "sc:Canvas",
         "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 122,
+        "canvas_index": 121,
         "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123",
-          "score": 0.9588652482269504,
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f122",
+          "score": 0.9662209711470795,
           "bbox": [
-            50,
-            247,
-            585,
-            530
+            48,
+            638,
+            580,
+            987
           ],
+          "inliers": 1341,
           "from_label_identification": true
         }
       },
@@ -1770,16 +1667,70 @@
         "canvas_index": 63,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
-          "score": 0.8271739130434783,
+          "score": 0.8781609195402298,
           "bbox": [
-            572,
-            201,
-            943,
-            398
+            132,
+            473,
+            502,
+            715
           ],
+          "inliers": 208,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_7c7967",
+      "folio": "60R",
+      "alhoma_id": "6239",
+      "filename": "ahloma_002840096003389792_7c7967.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402641",
         "@type": "sc:Canvas",
@@ -1809,13 +1760,14 @@
         "canvas_index": 130,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vzukht66heea",
-          "score": 0.9829677419354839,
+          "score": 0.9836079791847355,
           "bbox": [
-            -3,
+            -4,
             73,
             1042,
             634
           ],
+          "inliers": 2243,
           "from_label_identification": true
         }
       },
@@ -1848,68 +1800,17 @@
         "canvas_index": 129,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vpqd118g7umd",
-          "score": 0.9265536723163842,
+          "score": 0.9216417910447762,
           "bbox": [
-            75,
-            247,
+            74,
+            246,
             585,
             520
           ],
+          "inliers": 466,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        124,
-        125,
-        126,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        117,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_7428d8",
-      "folio": "60R",
-      "alhoma_id": "6240",
-      "filename": "ahloma_002840096003389792_7428d8.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f123",
         "label": "60r",
@@ -1942,13 +1843,14 @@
         "canvas_index": 122,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123",
-          "score": 0.9676470588235294,
+          "score": 0.956788665879575,
           "bbox": [
-            59,
-            717,
-            589,
-            1026
+            50,
+            247,
+            585,
+            530
           ],
+          "inliers": 786,
           "from_label_identification": true
         }
       },
@@ -1981,16 +1883,69 @@
         "canvas_index": 63,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
-          "score": 0.8876712328767122,
+          "score": 0.8360655737704918,
           "bbox": [
-            570,
-            526,
-            939,
-            741
+            572,
+            201,
+            943,
+            398
           ],
+          "inliers": 133,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        124,
+        125,
+        126,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_7428d8",
+      "folio": "60R",
+      "alhoma_id": "6240",
+      "filename": "ahloma_002840096003389792_7428d8.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402642",
         "@type": "sc:Canvas",
@@ -2020,13 +1975,14 @@
         "canvas_index": 131,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v29jk54325tt",
-          "score": 0.9898989898989898,
+          "score": 0.9893520429219975,
           "bbox": [
-            10,
+            9,
             49,
-            1057,
-            670
+            1056,
+            669
           ],
+          "inliers": 2380,
           "from_label_identification": true
         }
       },
@@ -2059,33 +2015,102 @@
         "canvas_index": 129,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vpqd118g7umd",
-          "score": 0.9218836565096953,
+          "score": 0.9181818181818182,
           "bbox": [
             75,
             695,
             581,
-            991
+            990
           ],
+          "inliers": 304,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f123",
+        "label": "60r",
+        "height": 4998,
+        "width": 2932,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f123",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123"
+              },
+              "height": 4998,
+              "width": 2932,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f123.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
+        "canvas_index": 122,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f123",
+          "score": 0.9669461077844311,
+          "bbox": [
+            59,
+            717,
+            589,
+            1026
+          ],
+          "inliers": 789,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287951",
+        "@type": "sc:Canvas",
+        "label": "f. 059v - 060",
+        "height": 5412,
+        "width": 7216,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 5412,
+              "width": 7216,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287951"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
+        "canvas_index": 63,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnc2sbttfs3v",
+          "score": 0.8880382775119617,
+          "bbox": [
+            570,
+            526,
+            939,
+            741
+          ],
+          "inliers": 170,
           "from_label_identification": true
         }
       }
     ],
     "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        124,
-        125,
-        126,
-        127
-      ],
       "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
         64,
         65,
@@ -2111,6 +2136,21 @@
         125,
         126,
         127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        124,
+        125,
+        126,
+        127
       ]
     }
   },
@@ -2122,87 +2162,6 @@
       "filename": "ahloma_002840096003389792_d38cd9.jpg"
     },
     "canvases": [
-      {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f124",
-        "label": "60v",
-        "height": 4982,
-        "width": 2900,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f124",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124"
-              },
-              "height": 4982,
-              "width": 2900,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f124.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 123,
-        "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124",
-          "score": 0.9791093117408907,
-          "bbox": [
-            40,
-            106,
-            590,
-            446
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287952",
-        "@type": "sc:Canvas",
-        "label": "f. 060v - 061",
-        "height": 5412,
-        "width": 7216,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 5412,
-              "width": 7216,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287952"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
-        "canvas_index": 64,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
-          "score": 0.8693726937269373,
-          "bbox": [
-            122,
-            111,
-            505,
-            346
-          ],
-          "from_label_identification": true
-        }
-      },
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402710",
         "@type": "sc:Canvas",
@@ -2232,13 +2191,14 @@
         "canvas_index": 133,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vq46clckjkr5",
-          "score": 0.987708066581306,
+          "score": 0.9878133925737861,
           "bbox": [
-            -15,
+            -16,
             18,
             1039,
-            668
+            667
           ],
+          "inliers": 3087,
           "from_label_identification": true
         }
       },
@@ -2271,68 +2231,17 @@
         "canvas_index": 132,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v3car0kt9aj3",
-          "score": 0.9375166889185581,
+          "score": 0.944640434192673,
           "bbox": [
             82,
             126,
             609,
             446
           ],
+          "inliers": 669,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        128,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_b40b96",
-      "folio": "60V",
-      "alhoma_id": "6242",
-      "filename": "ahloma_002840096003389792_b40b96.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f124",
         "label": "60v",
@@ -2365,13 +2274,14 @@
         "canvas_index": 123,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124",
-          "score": 0.9589435774309724,
+          "score": 0.977221324717286,
           "bbox": [
-            37,
-            570,
-            579,
-            933
+            40,
+            106,
+            590,
+            446
           ],
+          "inliers": 1191,
           "from_label_identification": true
         }
       },
@@ -2404,16 +2314,69 @@
         "canvas_index": 64,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
-          "score": 0.8748815165876778,
+          "score": 0.8571428571428571,
           "bbox": [
-            126,
-            431,
-            504,
-            682
+            122,
+            111,
+            505,
+            346
           ],
+          "inliers": 208,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        128,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_b40b96",
+      "folio": "60V",
+      "alhoma_id": "6242",
+      "filename": "ahloma_002840096003389792_b40b96.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402711",
         "@type": "sc:Canvas",
@@ -2443,13 +2406,14 @@
         "canvas_index": 134,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vy1560u2cw6p",
-          "score": 0.9870220162224798,
+          "score": 0.9864211737629459,
           "bbox": [
             -6,
             6,
             1028,
             675
           ],
+          "inliers": 2548,
           "from_label_identification": true
         }
       },
@@ -2482,107 +2446,57 @@
         "canvas_index": 132,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v3car0kt9aj3",
-          "score": 0.9333333333333333,
+          "score": 0.9400000000000001,
           "bbox": [
             77,
             574,
             600,
             915
           ],
+          "inliers": 468,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        128,
-        129,
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138,
-        127
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        128,
-        118,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_d8f592",
-      "folio": "61R",
-      "alhoma_id": "6243",
-      "filename": "ahloma_002840096003389792_d8f592.jpg"
-    },
-    "canvases": [
+      },
       {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f125",
-        "label": "61r",
-        "height": 4974,
-        "width": 3020,
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f124",
+        "label": "60v",
+        "height": 4982,
+        "width": 2900,
         "images": [
           {
             "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f125",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f124",
             "resource": {
               "format": "image/jpeg",
               "service": {
                 "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
                 "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125"
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124"
               },
-              "height": 4974,
-              "width": 3020,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125/full/full/0/native.jpg",
+              "height": 4982,
+              "width": 2900,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124/full/full/0/native.jpg",
               "@type": "dctypes:Image"
             },
             "@type": "oa:Annotation"
           }
         ],
         "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f125.thumbnail"
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f124.thumbnail"
         },
         "@type": "sc:Canvas",
         "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
-        "canvas_index": 124,
+        "canvas_index": 123,
         "matchResult": {
-          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125",
-          "score": 0.96511983681795,
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f124",
+          "score": 0.9556615017878426,
           "bbox": [
-            -5,
-            92,
-            626,
-            508
+            37,
+            570,
+            579,
+            933
           ],
+          "inliers": 777,
           "from_label_identification": true
         }
       },
@@ -2615,16 +2529,69 @@
         "canvas_index": 64,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
-          "score": 0.9048458149779736,
+          "score": 0.8919999999999999,
           "bbox": [
-            525,
-            94,
-            960,
-            381
+            126,
+            431,
+            504,
+            682
           ],
+          "inliers": 164,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        128,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        127
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_d8f592",
+      "folio": "61R",
+      "alhoma_id": "6243",
+      "filename": "ahloma_002840096003389792_d8f592.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402713",
         "@type": "sc:Canvas",
@@ -2654,13 +2621,14 @@
         "canvas_index": 136,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v961mql6ir5k",
-          "score": 0.9821854912764003,
+          "score": 0.9818909762858022,
           "bbox": [
             -16,
             10,
             1028,
             682
           ],
+          "inliers": 3149,
           "from_label_identification": true
         }
       },
@@ -2693,65 +2661,17 @@
         "canvas_index": 135,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7yqsrz3b3tf",
-          "score": 0.9349593495934959,
+          "score": 0.9359276018099548,
           "bbox": [
             27,
             90,
             640,
             495
           ],
+          "inliers": 987,
           "from_label_identification": true
         }
-      }
-    ],
-    "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138
-      ],
-      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        59,
-        60,
-        61,
-        62,
-        63
-      ],
-      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
-        128,
-        129,
-        119,
-        120,
-        121,
-        122,
-        123,
-        124,
-        125,
-        126,
-        127
-      ]
-    }
-  },
-  {
-    "folio": {
-      "id": "ahloma_002840096003389792_15821c",
-      "folio": "61R",
-      "alhoma_id": "6244",
-      "filename": "ahloma_002840096003389792_15821c.jpg"
-    },
-    "canvases": [
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f125",
         "label": "61r",
@@ -2784,13 +2704,14 @@
         "canvas_index": 124,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125",
-          "score": 0.9752100840336134,
+          "score": 0.9634256926952142,
           "bbox": [
-            31,
-            667,
-            609,
-            1023
+            -5,
+            92,
+            626,
+            508
           ],
+          "inliers": 1864,
           "from_label_identification": true
         }
       },
@@ -2823,16 +2744,66 @@
         "canvas_index": 64,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
-          "score": 0.9043956043956044,
+          "score": 0.9053304904051173,
           "bbox": [
-            550,
-            491,
-            949,
-            736
+            525,
+            94,
+            960,
+            381
           ],
+          "inliers": 395,
           "from_label_identification": true
         }
-      },
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json": [
+        128,
+        129,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138
+      ]
+    }
+  },
+  {
+    "folio": {
+      "id": "ahloma_002840096003389792_15821c",
+      "folio": "61R",
+      "alhoma_id": "6244",
+      "filename": "ahloma_002840096003389792_15821c.jpg"
+    },
+    "canvases": [
       {
         "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402714",
         "@type": "sc:Canvas",
@@ -2862,13 +2833,14 @@
         "canvas_index": 137,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vwblreynknui",
-          "score": 0.9905923344947736,
+          "score": 0.9892205157925239,
           "bbox": [
             -12,
-            18,
+            19,
             1021,
             651
           ],
+          "inliers": 3389,
           "from_label_identification": true
         }
       },
@@ -2901,29 +2873,102 @@
         "canvas_index": 135,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7yqsrz3b3tf",
-          "score": 0.9324175824175824,
+          "score": 0.9336134453781513,
           "bbox": [
             66,
             650,
             626,
             991
           ],
+          "inliers": 635,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f125",
+        "label": "61r",
+        "height": 4974,
+        "width": 3020,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f125",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125"
+              },
+              "height": 4974,
+              "width": 3020,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b105602030/f125.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/manifest.json",
+        "canvas_index": 124,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f125",
+          "score": 0.9722689075630252,
+          "bbox": [
+            31,
+            667,
+            609,
+            1023
+          ],
+          "inliers": 1362,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287952",
+        "@type": "sc:Canvas",
+        "label": "f. 060v - 061",
+        "height": 5412,
+        "width": 7216,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 5412,
+              "width": 7216,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/85507/canvas/canvas-287952"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json",
+        "canvas_index": 64,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vst4tbvk2r82",
+          "score": 0.8906166219839142,
+          "bbox": [
+            550,
+            491,
+            949,
+            737
+          ],
+          "inliers": 305,
           "from_label_identification": true
         }
       }
     ],
     "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        130,
-        131,
-        132,
-        133,
-        134,
-        135,
-        136,
-        137,
-        138
-      ],
       "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
         64,
         65,
@@ -2949,6 +2994,17 @@
         125,
         126,
         127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138
       ]
     }
   },
@@ -2960,6 +3016,46 @@
       "filename": "ahloma_002840096003389792_574794.jpg"
     },
     "canvases": [
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402715",
+        "@type": "sc:Canvas",
+        "label": "f. 061v",
+        "height": 1948,
+        "width": 2978,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 1948,
+              "width": 2978,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402715"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json",
+        "canvas_index": 138,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq",
+          "score": 0.9874125874125874,
+          "bbox": [
+            -43,
+            20,
+            991,
+            668
+          ],
+          "inliers": 2660,
+          "from_label_identification": true
+        }
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/canvas/f126",
         "label": "61v",
@@ -2992,13 +3088,14 @@
         "canvas_index": 125,
         "matchResult": {
           "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b105602030/f126",
-          "score": 0.9669387755102041,
+          "score": 0.9689655172413794,
           "bbox": [
             42,
             366,
             572,
             698
           ],
+          "inliers": 935,
           "from_label_identification": true
         }
       },
@@ -3031,65 +3128,19 @@
         "canvas_index": 65,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v6q7bg0a60xi",
-          "score": 0.863768115942029,
+          "score": 0.8738461538461538,
           "bbox": [
             121,
             286,
             487,
             515
           ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402715",
-        "@type": "sc:Canvas",
-        "label": "f. 061v",
-        "height": 1948,
-        "width": 2978,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 1948,
-              "width": 2978,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/85437/canvas/canvas-1402715"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json",
-        "canvas_index": 138,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdnadqlhk1rq",
-          "score": 0.9881492318946599,
-          "bbox": [
-            -43,
-            21,
-            991,
-            668
-          ],
+          "inliers": 154,
           "from_label_identification": true
         }
       }
     ],
     "testedCanvasesIndices": {
-      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
-        133,
-        134,
-        135,
-        136,
-        137,
-        138
-      ],
       "https://api.irht.cnrs.fr/ark:/63955/f4dvgcmhty65/manifest.json": [
         64,
         65,
@@ -3114,6 +3165,14 @@
         125,
         126,
         127
+      ],
+      "https://api.irht.cnrs.fr/ark:/63955/frq170yyiht8/manifest.json": [
+        133,
+        134,
+        135,
+        136,
+        137,
+        138
       ]
     }
   }

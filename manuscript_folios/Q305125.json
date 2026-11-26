@@ -8,42 +8,6 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/canvas/p0017",
-        "@type": "sc:Canvas",
-        "label": "5r",
-        "width": 1400,
-        "height": 1828,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/res/anno0017",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/res/img0017",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.152/Reg.lat.152_0017_fa_0005r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 1400,
-              "height": 1828
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/canvas/p0017"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Reg.lat.152/thumb/Reg.lat.152_0017_fa_0005r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 119,
-          "height": 150
-        },
-        "canvas_index": 16,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/manifest.json"
-      },
-      {
         "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/canvas/p0018",
         "@type": "sc:Canvas",
         "label": "5v",
@@ -76,10 +40,36 @@
           "width": 119,
           "height": 150
         },
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/manifest.json",
         "canvas_index": 17,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.152/Reg.lat.152_0018_fa_0005v.jp2",
+          "score": 0.9140664961636829,
+          "bbox": [
+            91,
+            47,
+            676,
+            491
+          ],
+          "inliers": 335,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Reg.lat.152/manifest.json": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    }
   }
 ]

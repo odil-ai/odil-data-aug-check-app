@@ -8,6 +8,55 @@
     },
     "canvases": [
       {
+        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/canvas/p0023",
+        "@type": "sc:Canvas",
+        "label": "17",
+        "width": 2251,
+        "height": 3323,
+        "images": [
+          {
+            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/res/anno0023",
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/res/img0023",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1012/Urb.lat.1012_0023_pa_0017.jp2",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              },
+              "width": 2251,
+              "height": 3323
+            },
+            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/canvas/p0023"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.1012/thumb/Urb.lat.1012_0023_pa_0017.tif.jpg",
+          "@type": "dctypes:Image",
+          "format": "image/jpeg",
+          "width": 107,
+          "height": 150
+        },
+        "viewingHint": "non-paged",
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/manifest.json",
+        "canvas_index": 22,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1012/Urb.lat.1012_0023_pa_0017.jp2",
+          "score": 0.9506849315068493,
+          "bbox": [
+            -713,
+            -107,
+            851,
+            1072
+          ],
+          "inliers": 268,
+          "from_label_identification": false
+        }
+      },
+      {
         "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/canvas/p0022",
         "@type": "sc:Canvas",
         "label": "16",
@@ -41,10 +90,37 @@
           "height": 150
         },
         "viewingHint": "non-paged",
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/manifest.json",
         "canvas_index": 21,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1012/Urb.lat.1012_0022_pa_0016.jp2",
+          "score": 0.9290780141843972,
+          "bbox": [
+            -178,
+            -68,
+            1325,
+            1079
+          ],
+          "inliers": 373,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Urb.lat.1012/manifest.json": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ]
+    }
   }
 ]

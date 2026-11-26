@@ -6,7 +6,69 @@
       "alhoma_id": "URB_16336",
       "filename": "ahloma_055464270066199290_22f2db.jpg"
     },
-    "canvases": [],
-    "testedCanvasesIndices": {}
+    "canvases": [
+      {
+        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/canvas/p0005",
+        "@type": "sc:Canvas",
+        "label": "2r",
+        "width": 1312,
+        "height": 1909,
+        "images": [
+          {
+            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/res/anno0005",
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/res/img0005",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1712/Urb.lat.1712_0005_cy_0002r.jp2",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              },
+              "width": 1312,
+              "height": 1909
+            },
+            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/canvas/p0005"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.1712/thumb/Urb.lat.1712_0005_cy_0002r.tif.jpg",
+          "@type": "dctypes:Image",
+          "format": "image/jpeg",
+          "width": 103,
+          "height": 150
+        },
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/manifest.json",
+        "canvas_index": 4,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1712/Urb.lat.1712_0005_cy_0002r.jp2",
+          "score": 0.9681818181818183,
+          "bbox": [
+            -688,
+            -50,
+            753,
+            1018
+          ],
+          "inliers": 500,
+          "from_label_identification": false
+        }
+      }
+    ],
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Urb.lat.1712/manifest.json": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
   }
 ]

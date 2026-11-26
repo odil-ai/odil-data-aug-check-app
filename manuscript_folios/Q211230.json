@@ -38,13 +38,14 @@
         "canvas_index": 0,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/98628d2c-93d3-4639-88f1-9daa8d3f301b",
-          "score": 0.9943870967741936,
+          "score": 0.9932312651087832,
           "bbox": [
             8,
             16,
             675,
             978
           ],
+          "inliers": 6135,
           "from_label_identification": true
         }
       }
@@ -99,13 +100,14 @@
         "canvas_index": 1,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/545ca8bb-55fd-4048-b593-aecb72eefd8a",
-          "score": 0.9886255924170616,
+          "score": 0.9895985401459854,
           "bbox": [
             8,
             28,
             678,
             970
           ],
+          "inliers": 5385,
           "from_label_identification": true
         }
       },
@@ -140,13 +142,14 @@
         "canvas_index": 2,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/3dbdc1c0-f832-44b0-bf07-502fdb071f93",
-          "score": 0.9450594930160372,
+          "score": 0.9430793157076205,
           "bbox": [
-            -142,
-            -1013,
-            1052,
+            -140,
+            -1009,
+            1053,
             637
           ],
+          "inliers": 1746,
           "from_label_identification": true
         }
       }
@@ -203,13 +206,14 @@
         "canvas_index": 3,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/a87e01c8-dd62-4fc9-ab43-52e9b8114c74",
-          "score": 0.9898996769256929,
+          "score": 0.9887793267596056,
           "bbox": [
             40,
             36,
             651,
-            960
+            961
           ],
+          "inliers": 5772,
           "from_label_identification": true
         }
       }
@@ -267,13 +271,14 @@
         "canvas_index": 4,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/0240806f-bd2f-4c59-b1e6-1a37572d2cb5",
-          "score": 0.9872188139059305,
+          "score": 0.9891744680851063,
           "bbox": [
-            36,
-            33,
+            37,
+            34,
             668,
             985
           ],
+          "inliers": 5769,
           "from_label_identification": true
         }
       },
@@ -308,14 +313,15 @@
         "canvas_index": 5,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/a87cfec6-f0ec-4937-99dc-6050cb9a63e3",
-          "score": 0.6311475409836066,
+          "score": 0.6357142857142857,
           "bbox": [
-            -367,
-            33,
+            -370,
+            28,
             95,
-            998
+            997
           ],
-          "from_label_identification": true
+          "inliers": 187,
+          "from_label_identification": false
         }
       }
     ],
@@ -374,14 +380,57 @@
         "canvas_index": 5,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/a87cfec6-f0ec-4937-99dc-6050cb9a63e3",
-          "score": 0.9910951893551689,
+          "score": 0.9903803513559611,
           "bbox": [
-            20,
+            21,
             34,
             667,
             973
           ],
+          "inliers": 5769,
           "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://iiif.bodleian.ox.ac.uk/iiif/canvas/0240806f-bd2f-4c59-b1e6-1a37572d2cb5.json",
+        "@type": "sc:Canvas",
+        "label": "fol. 042v",
+        "width": 2759,
+        "height": 4140,
+        "images": [
+          {
+            "@id": "https://iiif.bodleian.ox.ac.uk/iiif/annotation/0240806f-bd2f-4c59-b1e6-1a37572d2cb5.json",
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "on": "https://iiif.bodleian.ox.ac.uk/iiif/canvas/0240806f-bd2f-4c59-b1e6-1a37572d2cb5.json",
+            "resource": {
+              "@id": "https://iiif.bodleian.ox.ac.uk/iiif/image/0240806f-bd2f-4c59-b1e6-1a37572d2cb5",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "width": 2759,
+              "height": 4140,
+              "service": {
+                "@id": "https://iiif.bodleian.ox.ac.uk/iiif/image/0240806f-bd2f-4c59-b1e6-1a37572d2cb5",
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "profile": "http://iiif.io/api/image/2/level1.json"
+              }
+            }
+          }
+        ],
+        "otherContent": [],
+        "manifest_url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/17b7a671-93d8-4336-a2a8-73adcd7b0c01.json",
+        "canvas_index": 4,
+        "matchResult": {
+          "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/0240806f-bd2f-4c59-b1e6-1a37572d2cb5",
+          "score": 0.5115702479338843,
+          "bbox": [
+            617,
+            35,
+            1294,
+            1024
+          ],
+          "inliers": 45,
+          "from_label_identification": false
         }
       }
     ],
@@ -440,13 +489,14 @@
         "canvas_index": 6,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/4cfb4547-ddbe-457b-a7ba-73bccab3e4fc",
-          "score": 0.9908800900731844,
+          "score": 0.9913288288288289,
           "bbox": [
             47,
             47,
             650,
             957
           ],
+          "inliers": 5251,
           "from_label_identification": true
         }
       }
@@ -506,13 +556,14 @@
         "canvas_index": 7,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/f31dfa33-2558-470a-be1a-aff84561495c",
-          "score": 0.9907013899984023,
+          "score": 0.9908858330668372,
           "bbox": [
             26,
             -13,
             670,
             943
           ],
+          "inliers": 6159,
           "from_label_identification": true
         }
       },
@@ -547,13 +598,14 @@
         "canvas_index": 8,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/d2759ba0-f1c2-4fb4-89ce-b9afed214d55",
-          "score": 0.9434094903339192,
+          "score": 0.9522687094873306,
           "bbox": [
-            8,
-            -85,
-            1217,
-            1654
+            9,
+            -86,
+            1216,
+            1641
           ],
+          "inliers": 1562,
           "from_label_identification": true
         }
       }
@@ -614,13 +666,14 @@
         "canvas_index": 10,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/867d6c8d-531d-4557-84e7-65f29ecf7509",
-          "score": 0.990694468378425,
+          "score": 0.9904266389177939,
           "bbox": [
             42,
             -76,
             675,
             894
           ],
+          "inliers": 5674,
           "from_label_identification": true
         }
       },
@@ -655,13 +708,14 @@
         "canvas_index": 9,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/1f1f197b-cd68-4de7-8147-992d3670ee38",
-          "score": 0.9901138100900289,
+          "score": 0.990212404418012,
           "bbox": [
             49,
             38,
             665,
             972
           ],
+          "inliers": 5789,
           "from_label_identification": true
         }
       }
@@ -722,13 +776,14 @@
         "canvas_index": 11,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/88eb77ef-b240-4930-a491-47cdd1d026eb",
-          "score": 0.9900875796178344,
+          "score": 0.9908351517556041,
           "bbox": [
             47,
             21,
             662,
-            1008
+            1007
           ],
+          "inliers": 4964,
           "from_label_identification": true
         }
       }
@@ -788,13 +843,14 @@
         "canvas_index": 12,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/bd2dc68d-eba9-406b-9fe2-6c96b0478b96",
-          "score": 0.9954232558139535,
+          "score": 0.9941845293569431,
           "bbox": [
             55,
             29,
             673,
             942
           ],
+          "inliers": 5313,
           "from_label_identification": true
         }
       },
@@ -829,13 +885,14 @@
         "canvas_index": 13,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/b73e5b83-bfeb-4549-8146-b728cde4de17",
-          "score": 0.973059653624118,
+          "score": 0.9731971920867901,
           "bbox": [
             111,
             16,
-            522,
-            616
+            523,
+            617
           ],
+          "inliers": 1497,
           "from_label_identification": true
         }
       },
@@ -870,14 +927,15 @@
         "canvas_index": 14,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/e1205fe0-8915-45bd-90b9-290ef6b98ea8",
-          "score": 0.7848101265822784,
+          "score": 0.7846153846153847,
           "bbox": [
-            -697,
-            -116,
-            61,
-            1029
+            -770,
+            -203,
+            60,
+            1050
           ],
-          "from_label_identification": true
+          "inliers": 150,
+          "from_label_identification": false
         }
       }
     ],
@@ -938,13 +996,14 @@
         "canvas_index": 14,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/e1205fe0-8915-45bd-90b9-290ef6b98ea8",
-          "score": 0.9934763181411975,
+          "score": 0.992552714221624,
           "bbox": [
             25,
             27,
             657,
             976
           ],
+          "inliers": 6604,
           "from_label_identification": true
         }
       },
@@ -979,19 +1038,63 @@
         "canvas_index": 13,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/b73e5b83-bfeb-4549-8146-b728cde4de17",
-          "score": 0.9809761311008194,
+          "score": 0.9809119830328739,
           "bbox": [
             516,
             20,
             938,
             658
           ],
+          "inliers": 2739,
           "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://iiif.bodleian.ox.ac.uk/iiif/canvas/bd2dc68d-eba9-406b-9fe2-6c96b0478b96.json",
+        "@type": "sc:Canvas",
+        "label": "fol. 096v",
+        "width": 2794,
+        "height": 4161,
+        "images": [
+          {
+            "@id": "https://iiif.bodleian.ox.ac.uk/iiif/annotation/bd2dc68d-eba9-406b-9fe2-6c96b0478b96.json",
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "on": "https://iiif.bodleian.ox.ac.uk/iiif/canvas/bd2dc68d-eba9-406b-9fe2-6c96b0478b96.json",
+            "resource": {
+              "@id": "https://iiif.bodleian.ox.ac.uk/iiif/image/bd2dc68d-eba9-406b-9fe2-6c96b0478b96",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "width": 2794,
+              "height": 4161,
+              "service": {
+                "@id": "https://iiif.bodleian.ox.ac.uk/iiif/image/bd2dc68d-eba9-406b-9fe2-6c96b0478b96",
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "profile": "http://iiif.io/api/image/2/level1.json"
+              }
+            }
+          }
+        ],
+        "otherContent": [],
+        "manifest_url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/17b7a671-93d8-4336-a2a8-73adcd7b0c01.json",
+        "canvas_index": 12,
+        "matchResult": {
+          "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/bd2dc68d-eba9-406b-9fe2-6c96b0478b96",
+          "score": 0.4775641025641026,
+          "bbox": [
+            627,
+            -68,
+            831,
+            1035
+          ],
+          "inliers": 25,
+          "from_label_identification": false
         }
       }
     ],
     "testedCanvasesIndices": {
       "https://iiif.bodleian.ox.ac.uk/iiif/manifest/17b7a671-93d8-4336-a2a8-73adcd7b0c01.json": [
+        7,
         8,
         9,
         10,
@@ -1046,13 +1149,14 @@
         "canvas_index": 16,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/71d1e5fb-332b-4b5a-88c2-fc578ecdc9fa",
-          "score": 0.9924216435365664,
+          "score": 0.9918233082706767,
           "bbox": [
             39,
-            23,
+            24,
             655,
             970
           ],
+          "inliers": 6297,
           "from_label_identification": false
         }
       },
@@ -1087,13 +1191,14 @@
         "canvas_index": 17,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/6f5ba9c9-7f9a-4c45-a712-83f8568b76b8",
-          "score": 0.9423480750874961,
+          "score": 0.9474314528837062,
           "bbox": [
             52,
-            -492,
-            968,
+            -491,
+            970,
             929
           ],
+          "inliers": 2895,
           "from_label_identification": false
         }
       },
@@ -1128,13 +1233,14 @@
         "canvas_index": 15,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/304d047d-ed09-4b04-b3f4-9b227ae2cba4",
-          "score": 0.9371288857841424,
+          "score": 0.942906936214709,
           "bbox": [
-            23,
-            -507,
-            1016,
+            26,
+            -512,
+            1023,
             1000
           ],
+          "inliers": 2596,
           "from_label_identification": false
         }
       }
@@ -1193,13 +1299,14 @@
         "canvas_index": 18,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/a1e0e9b6-2c45-4512-be31-6ecbd5e8ae07",
-          "score": 0.9906458797327394,
+          "score": 0.990467111534795,
           "bbox": [
             27,
             25,
             655,
             968
           ],
+          "inliers": 6194,
           "from_label_identification": true
         }
       },
@@ -1234,13 +1341,14 @@
         "canvas_index": 19,
         "matchResult": {
           "source": "https://iiif.bodleian.ox.ac.uk/iiif/image/ab5bb739-f1a9-4913-bd0a-cfb3214ea913",
-          "score": 0.9336976320582878,
+          "score": 0.9422085889570552,
           "bbox": [
-            63,
-            -1007,
-            1348,
-            876
+            69,
+            -1021,
+            1358,
+            872
           ],
+          "inliers": 1473,
           "from_label_identification": true
         }
       }

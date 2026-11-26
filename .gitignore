@@ -15,3 +15,7 @@ training/
 # Data written by the app: only the directory is versioned (with its .keepfile).
 storage/*
 !storage/.keepfile
+# Manifest review mini app (its table is in storage/).
+manifest_review/
+# Backups of the data (former local storage, production storage), not versioned.
+backup/

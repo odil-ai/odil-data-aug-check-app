@@ -8,78 +8,69 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0011",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0010",
         "@type": "sc:Canvas",
-        "label": "4r",
+        "label": "3v",
         "width": 1450,
         "height": 2020,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/anno0011",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/anno0010",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/img0011",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/img0010",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.1157/Reg.lat.1157_0011_fa_0004r.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.1157/Reg.lat.1157_0010_fa_0003v.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
               "width": 1450,
               "height": 2020
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0011"
+            "on": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0010"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Reg.lat.1157/thumb/Reg.lat.1157_0011_fa_0004r.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Reg.lat.1157/thumb/Reg.lat.1157_0010_fa_0003v.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
           "width": 111,
           "height": 150
         },
-        "canvas_index": 10,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0012",
-        "@type": "sc:Canvas",
-        "label": "4v",
-        "width": 1450,
-        "height": 2020,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/anno0012",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/res/img0012",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.1157/Reg.lat.1157_0012_fa_0004v.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 1450,
-              "height": 2020
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/canvas/p0012"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Reg.lat.1157/thumb/Reg.lat.1157_0012_fa_0004v.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 111,
-          "height": 150
-        },
-        "canvas_index": 11,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/manifest.json",
+        "canvas_index": 9,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Reg.lat.1157/Reg.lat.1157_0010_fa_0003v.jp2",
+          "score": 0.7702127659574468,
+          "bbox": [
+            74,
+            46,
+            1223,
+            898
+          ],
+          "inliers": 58,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Reg.lat.1157/manifest.json": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
   }
 ]

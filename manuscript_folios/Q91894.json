@@ -8,42 +8,6 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/canvas/p0121",
-        "@type": "sc:Canvas",
-        "label": "58r",
-        "width": 1315,
-        "height": 1944,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/res/anno0121",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/res/img0121",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.722/Urb.lat.722_0121_fa_0058r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 1315,
-              "height": 1944
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/canvas/p0121"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.722/thumb/Urb.lat.722_0121_fa_0058r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 105,
-          "height": 150
-        },
-        "canvas_index": 120,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/manifest.json"
-      },
-      {
         "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/canvas/p0122",
         "@type": "sc:Canvas",
         "label": "58v",
@@ -76,10 +40,36 @@
           "width": 105,
           "height": 150
         },
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/manifest.json",
         "canvas_index": 121,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.722/Urb.lat.722_0122_fa_0058v.jp2",
+          "score": 0.9363478260869565,
+          "bbox": [
+            190,
+            83,
+            652,
+            423
+          ],
+          "inliers": 514,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Urb.lat.722/manifest.json": [
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126
+      ]
+    }
   }
 ]

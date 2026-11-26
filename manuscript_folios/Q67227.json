@@ -8,35 +8,47 @@
     },
     "canvases": [
       {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f45",
-        "label": "19r",
-        "height": 4608,
-        "width": 2867,
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f21",
+        "label": "NP",
+        "height": 4391,
+        "width": 6273,
         "images": [
           {
             "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f45",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f21",
             "resource": {
               "format": "image/jpeg",
               "service": {
                 "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
                 "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f45"
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21"
               },
-              "height": 4608,
-              "width": 2867,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f45/full/full/0/native.jpg",
+              "height": 4391,
+              "width": 6273,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21/full/full/0/native.jpg",
               "@type": "dctypes:Image"
             },
             "@type": "oa:Annotation"
           }
         ],
         "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f45.thumbnail"
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b9066800k/f21.thumbnail"
         },
         "@type": "sc:Canvas",
-        "canvas_index": 44,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json",
+        "canvas_index": 20,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21",
+          "score": 0.9836065573770492,
+          "bbox": [
+            77,
+            -14,
+            539,
+            725
+          ],
+          "inliers": 534,
+          "from_label_identification": false
+        }
       },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f46",
@@ -66,11 +78,67 @@
           "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f46.thumbnail"
         },
         "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json",
         "canvas_index": 45,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f46",
+          "score": 0.9941248470012239,
+          "bbox": [
+            0,
+            0,
+            635,
+            1024
+          ],
+          "inliers": 1618,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ]
+    }
   },
   {
     "folio": {
@@ -80,6 +148,49 @@
       "filename": "ahloma_001425473001701371_87588b.jpg"
     },
     "canvases": [
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f21",
+        "label": "NP",
+        "height": 4391,
+        "width": 6273,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f21",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21"
+              },
+              "height": 4391,
+              "width": 6273,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b9066800k/f21.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json",
+        "canvas_index": 20,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f21",
+          "score": 0.98199121522694,
+          "bbox": [
+            500,
+            -3,
+            962,
+            729
+          ],
+          "inliers": 1325,
+          "from_label_identification": false
+        }
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f47",
         "label": "20r",
@@ -108,42 +219,51 @@
           "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f47.thumbnail"
         },
         "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json",
         "canvas_index": 46,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
-      },
-      {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f48",
-        "label": "20v",
-        "height": 4486,
-        "width": 2768,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f48",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f48"
-              },
-              "height": 4486,
-              "width": 2768,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f48/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f48.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "canvas_index": 47,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f47",
+          "score": 0.9940459313864474,
+          "bbox": [
+            0,
+            0,
+            637,
+            1024
+          ],
+          "inliers": 3492,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json": [
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
+    }
   },
   {
     "folio": {
@@ -153,6 +273,49 @@
       "filename": "ahloma_001425473001701371_cf0640.jpg"
     },
     "canvases": [
+      {
+        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f26",
+        "label": "NP",
+        "height": 4389,
+        "width": 6271,
+        "images": [
+          {
+            "motivation": "sc:painting",
+            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/canvas/f26",
+            "resource": {
+              "format": "image/jpeg",
+              "service": {
+                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
+                "@context": "http://iiif.io/api/image/1/context.json",
+                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f26"
+              },
+              "height": 4389,
+              "width": 6271,
+              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f26/full/full/0/native.jpg",
+              "@type": "dctypes:Image"
+            },
+            "@type": "oa:Annotation"
+          }
+        ],
+        "thumbnail": {
+          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b9066800k/f26.thumbnail"
+        },
+        "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json",
+        "canvas_index": 25,
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/f26",
+          "score": 0.9716129032258064,
+          "bbox": [
+            500,
+            -11,
+            957,
+            731
+          ],
+          "inliers": 443,
+          "from_label_identification": false
+        }
+      },
       {
         "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f55",
         "label": "24r",
@@ -181,41 +344,53 @@
           "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f55.thumbnail"
         },
         "@type": "sc:Canvas",
+        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json",
         "canvas_index": 54,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
-      },
-      {
-        "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f56",
-        "label": "24v",
-        "height": 4486,
-        "width": 2768,
-        "images": [
-          {
-            "motivation": "sc:painting",
-            "on": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/canvas/f56",
-            "resource": {
-              "format": "image/jpeg",
-              "service": {
-                "profile": "http://library.stanford.edu/iiif/image-api/1.1/compliance.html#level2",
-                "@context": "http://iiif.io/api/image/1/context.json",
-                "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f56"
-              },
-              "height": 4486,
-              "width": 2768,
-              "@id": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f56/full/full/0/native.jpg",
-              "@type": "dctypes:Image"
-            },
-            "@type": "oa:Annotation"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://gallica.bnf.fr/ark:/12148/btv1b8530222d/f56.thumbnail"
-        },
-        "@type": "sc:Canvas",
-        "canvas_index": 55,
-        "manifest_url": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json"
+        "matchResult": {
+          "source": "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/f55",
+          "score": 0.9944029850746269,
+          "bbox": [
+            0,
+            0,
+            633,
+            1024
+          ],
+          "inliers": 1593,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8530222d/manifest.json": [
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "https://gallica.bnf.fr/iiif/ark:/12148/btv1b9066800k/manifest.json": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    }
   }
 ]

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{#
+  Preview of the training dataset: the folios of the base Images with TIMEL labels and
+  their views validated during the review, each with its use for the training under the
+  provisional rules (see training_use()). Figures, coverage of the most frequent labels,
+  then the folios, filtered and by pages.
+
+  Context:
+    counts      -- Counter: folios (indexed folios of the delivery), outside (indexed
+                   images outside the delivery), linked (with a validated view), usable
+                   (with a view usable as it is or once cropped), and the number of
+                   validated views by use (direct, crop, partial, unknown).
+    manuscripts -- number of manuscripts of the delivery with indexed folios.
+    outside_manuscripts -- number of manuscripts of the indexed images outside the
+                   delivery (without IIIF digitisation).
+    labels_total, labels_linked, labels_usable -- distinct labels of the indexed folios,
+                   of those with a validated view, of those with a usable view.
+    top         -- the 25 most frequent labels: label, path, folios (indexed images,
+                   outside the delivery included), outside, linked, usable.
+    label_names -- names of the labels of the indexed folios, for the search field.
+    uses        -- uses of a view and their labels.
+    kinds       -- kinds of view and their labels.
+    cards       -- folios of the page: manuscript, index (None outside the delivery),
+                   folio, metadata (name of the manuscript), source (thumbnail URLs of the
+                   source image, empty without image), source_kind, views (use, kind,
+                   position, label, thumbnails), outside (True for an image outside the
+                   delivery) and labels (names).
+    found       -- number of folios matching the filters.
+    page, pages -- page shown and number of pages.
+    args        -- filters: label, linked ("1", "0", "out" or "all") and use.
+#}
+{% block title %}Jeu d'entraînement{% endblock %}
+{% block content %}
+{# Image tried in order over its URLs, loaded only when it comes near the screen. #}
+{% macro image(urls, alt) -%}
+  <img src="{{ urls[0] }}" data-fallbacks='{{ urls[1:]|tojson }}' onerror="nextImage(this)" alt="{{ alt }}" loading="lazy">
+{%- endmacro %}
+{% set views_total = counts.direct + counts.crop + counts.partial + counts.unknown %}
+<nav><a href="{{ url_for('index') }}">← Manuscrits</a></nav>
+<header class="page-head">
+  <h1>Jeu d'entraînement — aperçu</h1>
+  <p class="muted">
+    Folios de la base Images indexés (labels TIMEL) et leurs vues validées pendant la
+    recette. Les règles qui disent comment utiliser une vue sont provisoires.
+    <a class="export-link" href="{{ url_for('export') }}"
+       title="Archive ZIP : toutes les images sources, leurs liages et leurs métadonnées (JSON, CSV des liages, README)">⇩ Export documentaire</a>
+  </p>
+</header>
+<section class="dataset-stats" aria-label="Chiffres du jeu d'entraînement">
+  <div class="stat">
+    <span>Images indexées</span>
+    <strong>{{ (counts.folios + counts.outside)|num }}</strong>
+    <span class="share">{{ counts.folios|num }} dans la livraison ({{ manuscripts|num }} manuscrits) ·
+      {{ counts.outside|num }} hors livraison ({{ outside_manuscripts|num }} manuscrits sans manifeste IIIF)</span>
+  </div>
+  <div class="stat">
+    <span>Avec une vue validée</span>
+    <strong>{{ counts.linked|num }}</strong>
+    <span class="share">{{ counts.linked|pct(counts.folios) }} des images indexées de la livraison</span>
+  </div>
+  <div class="stat">
+    <span>Avec une vue utilisable</span>
+    <strong>{{ counts.usable|num }}</strong>
+    <span class="share">{{ counts.usable|pct(counts.folios) }} : telle quelle ou à recadrer</span>
+  </div>
+  <div class="stat">
+    <span>Labels couverts</span>
+    <strong>{{ labels_usable|num }} / {{ labels_total|num }}</strong>
+    <span class="share">par une vue utilisable ({{ labels_linked|num }} par une vue validée), sur les labels de toutes les images indexées</span>
+  </div>
+  <div class="stat uses">
+    <span>{{ views_total|num }} vues validées</span>
+    <ul class="use-list">
+      {% for key, text in uses.items() %}
+      <li><span class="use-badge {{ key }}">{{ text }}</span> <strong>{{ counts[key]|num }}</strong></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+<details class="rules">
+  <summary>Règles provisoires</summary>
+  <ul>
+    <li>Avec la position de la source calculée par l'appariement (cadre pointillé) : même
+      cadrage → utilisable telle quelle ; vue plus large → à recadrer sur la source ; vue
+      partielle → labels incertains.</li>
+    <li>Sans cette position (vue ajoutée à la main, ou trouvée par son libellé) : même type
+      de vue que la source → telle quelle ; vue plus large (folio entier pour un détail,
+      double page pour un folio) → à recadrer ; vue plus petite ou détail du détail → labels
+      incertains ; type manquant → à indiquer.</li>
+  </ul>
+</details>
+<div class="dataset-layout">
+  {# Coverage of the most frequent labels. #}
+  <section class="box dataset-labels" aria-labelledby="labels-title">
+    <h2 id="labels-title">Labels les plus fréquents</h2>
+    <table class="annotation-stats">
+      <thead>
+        <tr><th>Label</th><th class="num" title="Images indexées avec ce label, hors livraison comprises">Images</th>
+          <th class="num" title="dont hors livraison (manuscrits sans manifeste IIIF)">Hors livr.</th>
+          <th class="num" title="dont avec une vue validée">Liés</th>
+          <th class="num" title="dont avec une vue utilisable (telle quelle ou à recadrer)">Utilisables</th></tr>
+      </thead>
+      <tbody>
+        {% for t in top %}
+        <tr>
+          <td title="{{ t.path }}"><a href="{{ url_for('dataset', label=t.label, linked='all') }}">{{ t.label }}</a></td>
+          <td class="num">{{ t.folios|num }}</td>
+          <td class="num">{{ t.outside|num if t.outside }}</td>
+          <td class="num">{{ t.linked|num }}</td>
+          <td class="num">{{ t.usable|num }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {# Folios matching the filters, by pages. #}
+  <section class="dataset-explorer" aria-labelledby="explorer-title">
+    <h2 id="explorer-title" class="col-title">Folios</h2>
+    <form class="dataset-filters" method="get" action="{{ url_for('dataset') }}">
+      <input name="label" value="{{ args.label }}" list="label-names" aria-label="Label"
+             placeholder="Label (ex. Christ, couronne…)">
+      <datalist id="label-names">
+        {% for name in label_names %}<option value="{{ name }}">{% endfor %}
+      </datalist>
+      <select name="linked" aria-label="Vues validées">
+        <option value="1" {{ 'selected' if args.linked == '1' }}>Avec une vue validée</option>
+        <option value="0" {{ 'selected' if args.linked == '0' }}>Sans vue validée</option>
+        <option value="out" {{ 'selected' if args.linked == 'out' }}>Hors livraison (non couvertes)</option>
+        <option value="all" {{ 'selected' if args.linked == 'all' }}>Toutes les images indexées</option>
+      </select>
+      <select name="use" aria-label="Utilisation des vues">
+        <option value="">Toutes les vues</option>
+        {% for key, text in uses.items() %}
+        <option value="{{ key }}" {{ 'selected' if args.use == key }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+      <button>Filtrer</button>
+      <a href="{{ url_for('dataset') }}">Réinitialiser</a>
+    </form>
+    <p class="muted">{{ found|num }} folio{{ "s" if found > 1 }}{% if pages > 1 %} · page {{ page }} / {{ pages }}{% endif %}</p>
+    <div class="dataset-grid">
+      {% for c in cards %}
+      <article class="box dataset-card">
+        <header>
+          {% if c.outside %}
+          <span><strong>{{ c.manuscript or c.id }}</strong>{{ " · folio " ~ c.folio if c.folio }} <span class="flag">hors livraison</span></span>
+          {% else %}
+          <a href="{{ url_for('folio', manuscript=c.manuscript, index=c.index) }}"><strong>{{ c.manuscript }}</strong> · folio {{ c.folio }}</a>
+          {% endif %}
+          <span class="ms-label">{{ c.metadata }}</span>
+        </header>
+        <div class="dataset-images">
+          <figure>
+            {% if c.source %}{{ image(c.source, "Source " ~ c.folio) }}{% else %}<span class="no-image">Pas d'image source</span>{% endif %}
+            <figcaption>Source{{ " · " ~ kinds[c.source_kind] if c.source_kind }}</figcaption>
+          </figure>
+          {% for v in c.views %}
+          <figure>
+            <a href="{{ url_for('folio', manuscript=c.manuscript, index=c.index) }}#candidate-{{ v.position }}" title="{{ v.label }}">{{ image(v.thumbnails, "Vue " ~ v.label) }}</a>
+            <figcaption><span class="use-badge {{ v.use }}">{{ uses[v.use] }}</span>{{ " " ~ kinds[v.kind] if v.kind }}</figcaption>
+          </figure>
+          {% else %}
+          <p class="muted no-view">{{ "Pas de manifeste IIIF : image non couverte par l'appariement" if c.outside else "Aucune vue validée" }}</p>
+          {% endfor %}
+        </div>
+        <p class="label-chips">
+          {% for name in c.labels[:16] %}<span class="label-chip">{{ name }}</span>{% endfor %}
+          {% if c.labels|length > 16 %}<span class="muted">+{{ c.labels|length - 16 }}</span>{% endif %}
+        </p>
+      </article>
+      {% else %}
+      <p>Aucun folio ne correspond à ces filtres.</p>
+      {% endfor %}
+    </div>
+    {% if pages > 1 %}
+    <nav class="pager">
+      {% if page > 1 %}<a href="{{ url_for('dataset', page=page - 1, **args) }}">‹ Précédente</a>{% endif %}
+      <span>page {{ page }} / {{ pages }}</span>
+      {% if page < pages %}<a href="{{ url_for('dataset', page=page + 1, **args) }}">Suivante ›</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

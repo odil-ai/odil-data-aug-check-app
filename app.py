@@ -18,21 +18,43 @@ added by hand). The file keeps the whole history in chronological order: the las
 a pair gives its current verdict, ``removed`` meaning that a candidate added by hand was
 removed (the pair then has no verdict).
 
-Folios judged special can also be bookmarked, with an optional note, without leaving the
-verification flow. Bookmarks are stored in ``bookmarks.tsv`` with the columns
-``manuscript``, ``source``, ``folio``, ``note`` and ``timestamp`` (the most recent last).
+A folio can get a comment, signed with the initials of its author and saved as
+``recette@<initials>=<text>`` (the convention of the review) in ``bookmarks.tsv``, with
+the columns ``manuscript``, ``source``, ``folio``, ``note`` and ``timestamp`` (one per
+folio, the most recent last; the file kept the name of the former bookmarks).
 
-Each source or candidate image can be annotated with its kind: ``plain``, ``detail`` or
-``double_page`` (one at most; ``folio``, the former name of ``plain``, is converted when
-read). Annotations are stored in ``annotations.tsv`` with the
-columns ``image_iiif`` (IIIF image identifier) and ``annotation``, the most recent last;
-the home page follows them up and ``report_annotations.py`` counts them.
+Each source or candidate image can be annotated with its kind of view: ``plain`` (whole
+folio), ``detail``, ``double_page`` or, for a candidate only, ``detail_zoom`` (a detail
+of a source detail); one at most, ``folio``, the former name of ``plain``, being
+converted when read. Annotations are stored in ``annotations.tsv`` with the columns
+``image_iiif`` (IIIF image identifier) and ``annotation``, the most recent last; the
+home page follows them up and ``report_annotations.py`` counts them.
 
-When a folio has no right candidate, a page found by hand in a IIIF manifest (leafed
-through in Mirador) can be added to it as a candidate, with the kind of its image: the
-pair is then saved as ``valid``. Such candidates are stored in ``manual_candidates.tsv``
-with the columns ``manuscript``, ``source``, ``canvas``, ``manifest``, ``label``,
-``image_iiif``, ``width``, ``height`` and ``timestamp``, and are shown as the others.
+When a folio has no right candidate, or when a better view exists, a page found by hand
+in a IIIF manifest (leafed through in Mirador) can be added to it as a candidate, with
+its kind of view: the pair is then saved as ``valid``. Such candidates are stored in
+``manual_candidates.tsv`` with the columns ``manuscript``, ``source``, ``canvas``,
+``manifest``, ``label``, ``image_iiif``, ``width``, ``height`` and ``timestamp``, and are
+shown as the others. A folio for which no view was found can be declared so: it is then
+listed in ``not_found.tsv`` (columns ``manuscript``, ``source``, ``folio``,
+``timestamp``), and the image of the base Images will be kept.
+
+For the candidates found by comparing the images, the box of the matching
+(``matchResult.bbox``) shows where the source image lies in the candidate, and tells
+whether the candidate frames it the same way, shows more, or only a part of it (see
+:func:`source_position`).
+
+A folio is done for the review once every candidate has a verdict, its source image and
+its valid candidates have a kind of view, and it has a valid candidate or was declared
+without any view found (see :func:`folio_status`). The home page counts the folios done
+and leads to the next folio left to do, among the digital libraries chosen.
+
+The names of the manuscripts (institution, shelfmark, title) come from
+``metadata/manuscripts.csv``, and the TIMEL labels of the images of the base from
+``gt_labels/GT_gahom_dataset.json`` (see :func:`load_labels`): the folio page shows them,
+the home page can keep only the indexed manuscripts, and the ``/dataset`` page previews the
+training dataset obtained from the validated views (provisional rules, see
+:func:`training_use`).
 
 Access is protected by a single username / password pair read from ``config.yml``,
 together with the secret key used to sign the session cookie (see
@@ -42,7 +64,8 @@ Usage::
 
     uv run flask --app app run --debug
 
-The verdicts, bookmarks, annotations and manual candidates are kept in memory and read
+The verdicts, comments, annotations, manual candidates and folios without view are kept
+in memory and read
 again from their files whenever these change on disk, and every change is made under a
 lock shared by the processes of the app: several processes (e.g. ``gunicorn -w 4``) thus
 show the same, up-to-date data.
@@ -55,7 +78,9 @@ import gzip
 import hmac
 import io
 import json
+import re
 import threading
+import zipfile
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -65,7 +90,17 @@ from typing import Any
 from urllib.parse import urlparse
 
 import yaml
-from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
+)
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.wrappers import Response
 
@@ -81,6 +116,21 @@ type TileSource = str | dict[str, str]
 BASE_DIR = Path(__file__).parent
 CONFIG_FILE = BASE_DIR / "config.yml"
 DATA_DIR = BASE_DIR / "manuscript_folios"
+# Metadata of the manuscripts (base Images and Biblissima), from the matching project
+# (odil-data-augmentation, metadata/csv/manuscripts.csv); optional.
+METADATA_CSV = BASE_DIR / "metadata" / "manuscripts.csv"
+# Page of a Biblissima item (the manuscript names "Q..." are Biblissima identifiers).
+BIBLISSIMA_ITEM = "https://data.biblissima.fr/w/Item:{}"
+# Ground truth of the indexing of the images of the base (TIMEL thesaurus, from the GAHOM /
+# ahloma indexing): {image, labels: [{leaf_id, path_ids, label_path, label}]} for each
+# image, named after its former GAHOM file name; optional.
+GT_LABELS_JSON = BASE_DIR / "gt_labels" / "GT_gahom_dataset.json"
+# Former GAHOM file name of each image of the base and its file name in the deliveries
+# (odil-data-augmentation, metadata/mapping_old_new_img_filename.tsv).
+IMAGE_MAPPING_TSV = BASE_DIR / "metadata" / "mapping_old_new_img_filename.tsv"
+# Metadata of every image of the base Images, in the deliveries or not (odil-data-
+# augmentation, metadata/ahloma_images_metadata.tsv): folio, manuscript...
+AHLOMA_IMAGES_TSV = BASE_DIR / "metadata" / "ahloma_images_metadata.tsv"
 # Directory of the data written by the app (see prepare_storage()).
 STORAGE_DIR = BASE_DIR / "storage"
 # Empty file that keeps the storage directory in git, its other files being ignored.
@@ -91,16 +141,39 @@ VERDICTS = {"valid", "not_valid"}
 # Value of the "verification" column when a candidate added by hand is removed: the pair
 # then has no verdict any more (it no longer exists).
 REMOVED = "removed"
-# Labels of the verdicts on the home page, "unresolved" being a pair without verdict.
-VERDICT_LABELS = {"valid": "Valid", "not_valid": "Not valid", "unresolved": "Non résolu"}
+# Labels of the verdicts, "unresolved" being a pair without verdict.
+VERDICT_LABELS = {"valid": "Valide", "not_valid": "Non valide", "unresolved": "Sans verdict"}
+# The comments on the folios, one per folio (the file kept its former name).
 BOOKMARKS_TSV = STORAGE_DIR / "bookmarks.tsv"
 BOOKMARK_FIELDS = ["manuscript", "source", "folio", "note", "timestamp"]
+# A comment is saved as "recette@<initials>=<text>", the convention of the review.
+COMMENT_PATTERN = re.compile(r"recette@([^=\s]+)=(.*)", re.DOTALL)
 ANNOTATIONS_TSV = STORAGE_DIR / "annotations.tsv"
 ANNOTATION_FIELDS = ["image_iiif", "annotation"]
-# Kinds of candidate image, as stored in the TSV file, and their labels on the folio page.
-ANNOTATION_LABELS = {"plain": "Plain", "detail": "Détail", "double_page": "Double page"}
+# Kinds of image ("type de vue"), as stored in the TSV file, and their labels on the
+# folio page; "detail_zoom" is for candidates only (a detail of a source detail).
+ANNOTATION_LABELS = {
+    "plain": "Folio entier",
+    "detail": "Détail",
+    "double_page": "Double page",
+    "detail_zoom": "Détail du détail",
+}
+ANNOTATION_HELP = {
+    "plain": "La vue montre le folio complet (une seule page).",
+    "detail": "La vue est un recadrage d'une partie du folio (miniature, initiale…).",
+    "double_page": "La vue montre deux pages en vis-à-vis.",
+    "detail_zoom": (
+        "L'image source est un détail, et ce candidat n'en montre qu'une partie "
+        "(recadrage plus serré ou décalé)."
+    ),
+}
+# Kinds that a source image can have.
+SOURCE_KINDS = ("plain", "detail", "double_page")
 # Former names of kinds of image, converted when read (files saved before the renaming).
 LEGACY_ANNOTATIONS = {"folio": "plain"}
+# Folios for which no view was found after a manual search, one row per folio.
+NOT_FOUND_TSV = STORAGE_DIR / "not_found.tsv"
+NOT_FOUND_FIELDS = ["manuscript", "source", "folio", "timestamp"]
 MANUAL_TSV = STORAGE_DIR / "manual_candidates.tsv"
 MANUAL_FIELDS = [
     "manuscript",
@@ -117,12 +190,51 @@ MANUAL_FIELDS = [
 LOCK_FILE = STORAGE_DIR / ".tsv.lock"
 
 SOURCE_IIIF = "https://iiif.chartes.psl.eu/images/ahloma_images"
-# Host of the IIIF manifests of the Vatican Library, which the home page can hide.
-VATICAN_HOST = "digi.vatlib.it"
+# Names of the digital libraries, by host of their IIIF manifests; another host is shown
+# as it is.
+LIBRARIES = {
+    "digi.vatlib.it": "Vaticane",
+    "gallica.bnf.fr": "Gallica (BnF)",
+    "iiif.bodleian.ox.ac.uk": "Bodleian",
+    "api.irht.cnrs.fr": "IRHT (BVMM)",
+    "api.digitale-sammlungen.de": "BSB (Munich)",
+    "bibnum.institutdefrance.fr": "Institut de France",
+    "media.getty.edu": "Getty",
+}
+# A library with fewer manuscripts is grouped under OTHER_LIBRARIES in the filters.
+LIBRARY_MIN = 5
+OTHER_LIBRARIES = "Autres bibliothèques"
+NO_LIBRARY = "Aucun candidat proposé"
 # Extensions tried in order when the source image cannot be found.
 EXTENSIONS = [".jpg", ".jpeg", ".jpg2", ".jp2", ".png", ".tif", ".tiff"]
+# How a validated view of a folio can serve the training dataset (provisional rules, see
+# training_use()), and the number of folios on a page of the dataset view.
+TRAINING_USES = {
+    "direct": "Utilisable telle quelle",
+    "crop": "À recadrer sur la source",
+    "partial": "Vue partielle (labels incertains)",
+    "unknown": "Types de vue à indiquer",
+}
+DATASET_PAGE_SIZE = 40
 # Size of the images of the mosaic of the pairs not valid (IIIF Image API size parameter).
 THUMB_SIZE = "!300,300"
+# Size of the longer side of the candidate image in which the matching gives the box of
+# the source image (matchResult.bbox: corners x1, y1, x2, y2 of the source projected into
+# the candidate reduced to this size).
+MATCH_FRAME = 1024
+# Share of the source image under which a candidate is a partial view of it. The photos of
+# the base Images often show some background around the page, so that a candidate of the
+# same page may show only 90 % of the source: on the typed pairs of the delivery of
+# 2026-11-17, 0.85 marks 2 % of the pages in a double page as partial (43 % at 0.95), and
+# all the halves of a double page (about 40 % visible) and crops of a page.
+PARTIAL_VIEW = 0.85
+# How a candidate frames the source image, after the box of the matching (see
+# source_position()).
+FRAMING_LABELS = {
+    "same": "même cadrage que la source",
+    "wider": "vue plus large que la source",
+    "partial": "ne montre qu'une partie de la source",
+}
 
 app = Flask(__name__)
 
@@ -208,6 +320,148 @@ def load_manuscripts() -> dict[str, list[Json]]:
             item["canvases"] = [normalize_canvas(canvas) for canvas in item["canvases"]]
         manuscripts[path.stem] = items
     return manuscripts
+
+
+def load_metadata() -> dict[str, dict[str, Any]]:
+    """Load the metadata of the manuscripts from :data:`METADATA_CSV`.
+
+    :return: For each manuscript name: ``label`` (institution and shelfmark of the
+        manuscript of the base Images, then its title, e.g. "Oxford. Bodleian Library,
+        Douce. 195 — Roman de la rose"), ``biblissima`` (shelfmark in Biblissima, possibly
+        empty), ``links`` (pages of its Biblissima items) and ``alhoma`` (numbers of its
+        manuscripts in the base Images, found in the folio ids ``ahloma_<number>_…``);
+        empty if the file does not exist.
+    :rtype: dict[str, dict[str, Any]]
+    """
+    if not METADATA_CSV.exists():
+        return {}
+    metadata = {}
+    with METADATA_CSV.open(newline="") as f:
+        for r in csv.DictReader(f):
+            call_number = (
+                "" if r["call_number"].strip() in ("", "blank") else r["call_number"].strip()
+            )
+            place = ", ".join(v for v in (r["conservation_institution"].strip(), call_number) if v)
+            title = r["title"].strip()
+            metadata[r["id"]] = {
+                "label": " — ".join(v for v in (place, title) if v),
+                "biblissima": r["biblissima_call_number"].strip().replace("|", " | "),
+                "links": [
+                    BIBLISSIMA_ITEM.format(q)
+                    for q in r["biblissima_ids"].split("|")
+                    if re.fullmatch(r"Q\d+", q.strip())
+                ],
+                "alhoma": re.findall(r"\d{18}", r["alhoma_manuscript_ids"]),
+            }
+    return metadata
+
+
+def load_labels() -> tuple[dict[str, dict[str, Any]], dict[str, tuple[str, ...]], dict[str, str]]:
+    """Load the TIMEL labels of the images of the base from :data:`GT_LABELS_JSON`.
+
+    The images are named there after their former GAHOM file name, which
+    :data:`IMAGE_MAPPING_TSV` turns into the folio id of the deliveries (a name already in
+    the form of the deliveries is kept). The file is read once, then kept in a compact
+    form.
+
+    :return: The labels (``label`` and ``path``, from the root of the thesaurus to the
+        label) keyed by TIMEL id, the TIMEL ids of the labels of each folio and the file
+        name of its image (e.g. ``ahloma_…_5a1612.jpg``), both keyed by folio id; all
+        empty if the files do not exist.
+    :rtype: tuple[dict[str, dict[str, Any]], dict[str, tuple[str, ...]], dict[str, str]]
+    """
+    if not GT_LABELS_JSON.exists():
+        return {}, {}, {}
+    mapping = {}
+    if IMAGE_MAPPING_TSV.exists():
+        with IMAGE_MAPPING_TSV.open(newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                mapping[r["old_img_filename"]] = r["new_img_filename"]
+    labels, folios, files = {}, {}, {}
+    for image in json.loads(GT_LABELS_JSON.read_text()):
+        ids = []
+        for leaf in image["labels"]:
+            labels.setdefault(
+                leaf["leaf_id"], {"label": leaf["label"], "path": tuple(leaf["label_path"])}
+            )
+            ids.append(leaf["leaf_id"])
+        file = mapping.get(image["image"], image["image"])
+        folio = Path(file).stem
+        folios[folio] = tuple(dict.fromkeys([*folios.get(folio, ()), *ids]))
+        files[folio] = file
+    return labels, folios, files
+
+
+def load_outside_folios() -> dict[str, Json]:
+    """Describe the indexed images that are not in the delivery, for the dataset view.
+
+    Their manuscripts have no IIIF digitisation known, so that the matching could not
+    cover them. Their folio comes from :data:`AHLOMA_IMAGES_TSV`, their manuscript from
+    :data:`METADATA_CSV` (through the number in their id, ``ahloma_<number>_…``).
+
+    :return: For each of these folios: ``id``, ``filename`` (its image on
+        :data:`SOURCE_IIIF`), ``folio`` (e.g. "8V", or empty), ``manuscript`` (name of its
+        manuscript, or empty) and ``metadata`` (label of the manuscript), keyed by folio id.
+    :rtype: dict[str, Json]
+    """
+    delivered = {item["folio"]["id"] for items in MANUSCRIPTS.values() for item in items}
+    outside = [folio for folio in FOLIO_LABELS if folio not in delivered]
+    names = {}
+    if AHLOMA_IMAGES_TSV.exists():
+        wanted = set(outside)
+        with AHLOMA_IMAGES_TSV.open(newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["odil_folio_id"] in wanted:
+                    names[r["odil_folio_id"]] = r["folio"]
+    by_number = {number: name for name, m in METADATA.items() for number in m["alhoma"]}
+    folios = {}
+    for folio in outside:
+        number = re.search(r"\d{18}", folio)
+        manuscript = by_number.get(number[0], "") if number else ""
+        folios[folio] = {
+            "id": folio,
+            "filename": FOLIO_FILES.get(folio, f"{folio}.jpg"),
+            "folio": names.get(folio, ""),
+            "manuscript": manuscript,
+            "metadata": METADATA.get(manuscript, {}).get("label", ""),
+        }
+    return folios
+
+
+def folio_labels(folio_id: str) -> list[tuple[str, list[dict[str, str]]]]:
+    """Group the TIMEL labels of a folio by root of the thesaurus, for display.
+
+    :param folio_id: Folio id (source image).
+    :type folio_id: str
+    :return: ``(root, labels)`` pairs, the roots and their labels sorted, each label with
+        ``label`` and ``path`` (from the root to the label, joined with " › "); empty for
+        a folio without label.
+    :rtype: list[tuple[str, list[dict[str, str]]]]
+    """
+    groups: dict[str, list[dict[str, str]]] = {}
+    for leaf in FOLIO_LABELS.get(folio_id, ()):
+        info = LABELS[leaf]
+        groups.setdefault(info["path"][0], []).append(
+            {"label": info["label"], "path": " › ".join(info["path"])}
+        )
+    return [
+        (root, sorted(items, key=lambda i: i["label"].lower()))
+        for root, items in sorted(groups.items())
+    ]
+
+
+@functools.cache
+def labeled_manuscripts() -> frozenset[str]:
+    """Return the manuscripts with at least one folio with TIMEL labels (computed once).
+
+    :return: Their names.
+    :rtype: frozenset[str]
+    """
+    return frozenset(
+        name
+        for name, items in MANUSCRIPTS.items()
+        if any(item["folio"]["id"] in FOLIO_LABELS for item in items)
+    )
 
 
 def match_score(canvas: Json) -> float | None:
@@ -358,6 +612,50 @@ def save_bookmarks() -> None:
     STAMPS[BOOKMARKS_TSV] = file_stamp(BOOKMARKS_TSV)
 
 
+def split_comment(note: str) -> tuple[str, str]:
+    """Split a saved comment into its author's initials and its text.
+
+    :param note: Comment as saved, ``recette@<initials>=<text>`` (or a former free note).
+    :type note: str
+    :return: ``(initials, text)``; the initials are empty for a former free note.
+    :rtype: tuple[str, str]
+    """
+    if match := COMMENT_PATTERN.fullmatch(note):
+        return match[1], match[2]
+    return "", note
+
+
+def load_not_found() -> dict[FolioKey, dict[str, str]]:
+    """Load the folios declared without any view found from :data:`NOT_FOUND_TSV`.
+
+    :return: Rows (see :data:`NOT_FOUND_FIELDS`) keyed by ``(manuscript, source)``, in the
+        order of the file; empty if the file does not exist yet.
+    :rtype: dict[FolioKey, dict[str, str]]
+    """
+    if not NOT_FOUND_TSV.exists():
+        return {}
+    with NOT_FOUND_TSV.open(newline="") as f:
+        return {(r["manuscript"], r["source"]): r for r in csv.DictReader(f, delimiter="\t")}
+
+
+def save_not_found() -> None:
+    """Write all the folios declared without any view found to :data:`NOT_FOUND_TSV`.
+
+    As in :func:`append_result`, the rows are written to a temporary file which then
+    replaces the TSV file, so that only write access to the directory is needed.
+
+    :return: None
+    :rtype: None
+    """
+    tmp = NOT_FOUND_TSV.with_suffix(".tmp")
+    with tmp.open("w", newline="") as f:
+        writer = csv.DictWriter(f, NOT_FOUND_FIELDS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(NOT_FOUND.values())
+    tmp.replace(NOT_FOUND_TSV)
+    STAMPS[NOT_FOUND_TSV] = file_stamp(NOT_FOUND_TSV)
+
+
 def load_annotations() -> dict[str, str]:
     """Load the annotations of the candidate images from :data:`ANNOTATIONS_TSV`.
 
@@ -469,7 +767,7 @@ def apply_manual() -> None:
     for (name, source, _), row in MANUAL.items():
         if item := folios.get((name, source)):
             item["canvases"].append(manual_canvas(row))
-    for cached in ("image_counts", "vatican_manuscripts"):
+    for cached in ("image_counts", "library_names", "manuscript_libraries", "manuscript_flags"):
         if cached in globals():
             globals()[cached].cache_clear()
 
@@ -503,6 +801,7 @@ def refresh_data() -> None:
         (BOOKMARKS_TSV, BOOKMARKS, load_bookmarks),
         (ANNOTATIONS_TSV, ANNOTATIONS, load_annotations),
         (MANUAL_TSV, MANUAL, load_manual),
+        (NOT_FOUND_TSV, NOT_FOUND, load_not_found),
     ):
         stamp = file_stamp(path)
         if stamp != STAMPS.get(path, "unread"):
@@ -536,6 +835,9 @@ def exclusive() -> Iterator[None]:
 CONFIG = load_config()
 app.secret_key = CONFIG["secret_key"]
 MANUSCRIPTS = load_manuscripts()
+METADATA = load_metadata()
+LABELS, FOLIO_LABELS, FOLIO_FILES = load_labels()
+OUTSIDE_FOLIOS = load_outside_folios()
 SCORES = load_scores()
 
 
@@ -559,6 +861,7 @@ def prepare_storage() -> None:
         (BOOKMARKS_TSV, BOOKMARK_FIELDS),
         (ANNOTATIONS_TSV, ANNOTATION_FIELDS),
         (MANUAL_TSV, MANUAL_FIELDS),
+        (NOT_FOUND_TSV, NOT_FOUND_FIELDS),
     ):
         former = BASE_DIR / path.name
         if path.exists():
@@ -578,6 +881,7 @@ RESULTS: dict[ResultKey, str] = {}
 BOOKMARKS: dict[FolioKey, dict[str, str]] = {}
 ANNOTATIONS: dict[str, str] = {}
 MANUAL: dict[ResultKey, dict[str, str]] = {}
+NOT_FOUND: dict[FolioKey, dict[str, str]] = {}
 # What each data file was like when last read or written (see file_stamp()).
 STAMPS: dict[Path, tuple[int, int] | None] = {}
 prepare_storage()
@@ -704,6 +1008,41 @@ def target_thumbnails(canvas: Json) -> list[str]:
     return urls
 
 
+def source_position(canvas: Json) -> dict[str, Any] | None:
+    """Tell where the source image lies in a candidate, after the box of the matching.
+
+    The box (``matchResult.bbox``) gives the corners of the source image projected into
+    the candidate image reduced to :data:`MATCH_FRAME` px on its longer side; it may go
+    beyond the candidate when the candidate shows only a part of the source.
+
+    :param canvas: IIIF Presentation 2 canvas (see :func:`normalize_canvas`).
+    :type canvas: Json
+    :return: ``bbox`` (the box), ``visible`` (share of the source image shown by the
+        candidate, 0 to 1) and ``framing`` (``same``, ``wider`` or ``partial``, see
+        :data:`FRAMING_LABELS`); None when the candidate has no valid box (candidate found
+        from its label only, or added by hand).
+    :rtype: dict[str, Any] | None
+    """
+    box = (canvas.get("matchResult") or {}).get("bbox")
+    if not (isinstance(box, list) and len(box) == 4):
+        return None
+    if not all(isinstance(v, int | float) for v in box):
+        return None
+    resource = canvas["images"][0]["resource"]
+    width = resource.get("width") or canvas.get("width")
+    height = resource.get("height") or canvas.get("height")
+    x1, y1, x2, y2 = box
+    if not width or not height or x2 <= x1 or y2 <= y1:
+        return None
+    scale = MATCH_FRAME / max(width, height)
+    frame_width, frame_height = width * scale, height * scale
+    shown = max(0, min(x2, frame_width) - max(x1, 0)) * max(0, min(y2, frame_height) - max(y1, 0))
+    visible = shown / ((x2 - x1) * (y2 - y1))
+    share = shown / (frame_width * frame_height)
+    framing = "partial" if visible < PARTIAL_VIEW else "same" if share >= 0.75 else "wider"
+    return {"bbox": box, "visible": visible, "framing": framing}
+
+
 def label(canvas: Json) -> str:
     """Return the label of a canvas as text.
 
@@ -716,58 +1055,76 @@ def label(canvas: Json) -> str:
     return " — ".join(map(str, value)) if isinstance(value, list) else str(value)
 
 
-def candidates(item: Json, scored_only: bool = False) -> list[Json]:
-    """Return the candidate canvases of a folio that are taken into account.
+def has_source_image(item: Json) -> bool:
+    """Tell whether a folio has a source image (some folios of the base have none).
 
     :param item: Folio entry (``folio`` and ``canvases``).
     :type item: Json
-    :param scored_only: True to keep only the candidates with a matching score.
-    :type scored_only: bool
-    :return: The candidate canvases, all of them or only those with a score.
-    :rtype: list[Json]
+    :return: False when its file name is ``"null"``.
+    :rtype: bool
     """
-    if scored_only:
-        return [c for c in item["canvases"] if match_score(c) is not None]
-    return item["canvases"]
+    return item["folio"].get("filename") != "null"
 
 
-def is_done(manuscript: str, item: Json, scored_only: bool = False) -> bool:
-    """Tell whether every candidate of a folio taken into account has a verdict.
+def folio_status(manuscript: str, item: Json, tagged_sources: set[str]) -> dict[str, Any]:
+    """Tell what is left to do on a folio for the review ("recette").
+
+    A folio is done once every candidate has a verdict, its source image and its valid
+    candidates have a kind of image ("type de vue"), and it has a valid candidate or has
+    been declared without any view found after a manual search.
 
     :param manuscript: Manuscript name.
     :type manuscript: str
     :param item: Folio entry (``folio`` and ``canvases``).
     :type item: Json
-    :param scored_only: True to take into account only the candidates with a score.
-    :type scored_only: bool
-    :return: True if all these pairs are checked (always True for a folio without such
-        candidate).
-    :rtype: bool
+    :param tagged_sources: Ids of the folios whose source image has a kind (see
+        :func:`annotated_source_folios`), computed once by the caller.
+    :type tagged_sources: set[str]
+    :return: ``verdicts`` (candidates without verdict), ``source_tag`` (True when the
+        source image still needs a kind), ``tags`` (valid candidates without kind),
+        ``search`` (True when no candidate is valid and the folio is not declared without
+        view), ``valid`` (number of valid candidates), ``not_found`` (True when declared
+        without view) and ``done``.
+    :rtype: dict[str, Any]
     """
     source = item["folio"]["id"]
-    return all((manuscript, source, c["@id"]) in RESULTS for c in candidates(item, scored_only))
+    verdicts = [RESULTS.get((manuscript, source, c["@id"])) for c in item["canvases"]]
+    valid = [c for c, v in zip(item["canvases"], verdicts, strict=True) if v == "valid"]
+    not_found = (manuscript, source) in NOT_FOUND
+    status = {
+        "verdicts": verdicts.count(None),
+        "source_tag": has_source_image(item) and source not in tagged_sources,
+        "tags": sum(image_id(c) not in ANNOTATIONS for c in valid),
+        "search": not valid and not not_found and None not in verdicts,
+        "valid": len(valid),
+        "not_found": not_found,
+    }
+    status["done"] = not (
+        status["verdicts"] or status["source_tag"] or status["tags"] or status["search"]
+    )
+    return status
 
 
 def next_todo(
     manuscript: str,
     index: int = -1,
-    scored_only: bool = False,
     exclude: frozenset[str] = frozenset(),
 ) -> tuple[str, int] | None:
-    """Find the next folio to check, after ``index`` in this manuscript, then in the next ones.
+    """Find the next folio left to do, after ``index`` in this manuscript, then in the next ones.
 
     :param manuscript: Manuscript to start from.
     :type manuscript: str
     :param index: Position of the current folio; the search starts right after it
         (``-1`` to start at the first folio).
     :type index: int
-    :param scored_only: True to look only for pairs with a score left to check.
-    :type scored_only: bool
-    :param exclude: Manuscripts to skip (except the one to start from).
+    :param exclude: Manuscripts to skip (except the one to start from), e.g. those hidden
+        by the filters of the home page.
     :type exclude: frozenset[str]
-    :return: ``(manuscript, index)`` of the next folio to check, or None if all are checked.
+    :return: ``(manuscript, index)`` of the next folio left to do (see
+        :func:`folio_status`), or None if all are done.
     :rtype: tuple[str, int] | None
     """
+    tagged = annotated_source_folios()
     names = list(MANUSCRIPTS)
     start = names.index(manuscript)
     for name in names[start:] + names[:start]:
@@ -776,7 +1133,7 @@ def next_todo(
         items = MANUSCRIPTS[name]
         first = index + 1 if name == manuscript else 0
         for i in range(first, len(items)):
-            if not is_done(name, items[i], scored_only):
+            if not folio_status(name, items[i], tagged)["done"]:
                 return name, i
     return None
 
@@ -873,37 +1230,200 @@ def annotation_stats() -> dict[str, Any]:
     }
 
 
-@functools.cache
-def vatican_manuscripts() -> frozenset[str]:
-    """Return the manuscripts of the Vatican Library (computed once).
+def library_name(url: str) -> str:
+    """Return the name of the digital library of a IIIF manifest or canvas.
 
-    :return: Names of the manuscripts with a candidate whose IIIF manifest is on
-        :data:`VATICAN_HOST`.
-    :rtype: frozenset[str]
+    :param url: URL of the manifest (or of the canvas).
+    :type url: str
+    :return: Name from :data:`LIBRARIES`, or the host of the URL.
+    :rtype: str
     """
-    return frozenset(
-        name
-        for name, items in MANUSCRIPTS.items()
-        if any(
-            urlparse(c.get("manifest_url") or c["@id"]).netloc == VATICAN_HOST
-            for item in items
-            for c in item["canvases"]
+    host = urlparse(url).netloc
+    return LIBRARIES.get(host, host)
+
+
+def manifest_short(url: str) -> str:
+    """Return a short identifier of a IIIF manifest, to tell apart those of a library.
+
+    :param url: URL of the manifest.
+    :type url: str
+    :return: The last meaningful part of its path (e.g. ``btv1b84546920`` for Gallica,
+        ``MSS_Reg.lat.1139`` for the Vatican Library), shortened to 16 characters.
+    :rtype: str
+    """
+    generic = {"manifest", "manifest.json", "iiif", "presentation", "v2", "v3"}
+    parts = [p for p in urlparse(url).path.split("/") if p and p not in generic]
+    short = parts[-1].removesuffix(".json") if parts else url
+    return short if len(short) <= 16 else short[:15] + "…"
+
+
+def manuscript_manifests(manuscript: str) -> list[dict[str, Any]]:
+    """List the IIIF manifests known for a manuscript, to look for a view by hand.
+
+    A manifest is known when it gives candidates, or when the matching tested it
+    (``testedCanvasesIndices``), even without finding anything: the manifests of a
+    manuscript without any candidate are thus proposed too.
+
+    :param manuscript: Manuscript name.
+    :type manuscript: str
+    :return: ``url``, ``library``, ``short`` (see :func:`manifest_short`), ``candidates``
+        (number of candidates from it) and ``tested`` (False when it is listed but none of
+        its pages could be compared, e.g. an inaccessible manifest), the manifests giving
+        the most candidates first, then those most compared.
+    :rtype: list[dict[str, Any]]
+    """
+    candidates, compared = Counter(), Counter()
+    for item in MANUSCRIPTS.get(manuscript, []):
+        for canvas in item["canvases"]:
+            if canvas.get("manifest_url"):
+                candidates[canvas["manifest_url"]] += 1
+        for url, indices in (item.get("testedCanvasesIndices") or {}).items():
+            compared[url] += len(indices)
+    urls = sorted(set(candidates) | set(compared), key=lambda u: (-candidates[u], -compared[u], u))
+    return [
+        {
+            "url": url,
+            "library": library_name(url),
+            "short": manifest_short(url),
+            "candidates": candidates[url],
+            "tested": bool(candidates[url] or compared[url]),
+        }
+        for url in urls
+    ]
+
+
+@functools.cache
+def manuscript_flags() -> dict[str, dict[str, Any]]:
+    """Find the manuscripts that need attention in the review (computed once).
+
+    :return: For each manuscript without any candidate, or with a manifest that the
+        matching could not test (see :func:`manuscript_manifests`): ``no_candidate``
+        (bool), ``untested`` (URLs of those manifests) and ``libraries`` (names of the
+        libraries of its manifests, sorted), keyed by manuscript name.
+    :rtype: dict[str, dict[str, Any]]
+    """
+    flags = {}
+    for name, items in MANUSCRIPTS.items():
+        no_candidate = not any(item["canvases"] for item in items)
+        compared = Counter()
+        for item in items:
+            for url, indices in (item.get("testedCanvasesIndices") or {}).items():
+                compared[url] += len(indices)
+        if not (no_candidate or 0 in compared.values()):
+            continue
+        manifests = manuscript_manifests(name)
+        flags[name] = {
+            "no_candidate": no_candidate,
+            "untested": [m["url"] for m in manifests if not m["tested"]],
+            "libraries": sorted({m["library"] for m in manifests}),
+        }
+    return flags
+
+
+@functools.cache
+def library_names() -> dict[str, tuple[str, ...]]:
+    """Return the digital libraries of the candidates of each manuscript (computed once).
+
+    :return: Names of the libraries (see :func:`library_name`), sorted, keyed by
+        manuscript name; empty for a manuscript without candidate.
+    :rtype: dict[str, tuple[str, ...]]
+    """
+    return {
+        name: tuple(
+            sorted(
+                {
+                    library_name(c.get("manifest_url") or c["@id"])
+                    for item in items
+                    for c in item["canvases"]
+                }
+            )
         )
+        for name, items in MANUSCRIPTS.items()
+    }
+
+
+@functools.cache
+def manuscript_libraries() -> dict[str, frozenset[str]]:
+    """Group the manuscripts by digital library, for the filters (computed once).
+
+    A library with fewer than :data:`LIBRARY_MIN` manuscripts is grouped under
+    :data:`OTHER_LIBRARIES`, and a manuscript without candidate falls under
+    :data:`NO_LIBRARY`. The groups follow the data, whatever the delivery.
+
+    :return: Groups of each manuscript (one or more), keyed by manuscript name.
+    :rtype: dict[str, frozenset[str]]
+    """
+    names = library_names()
+    sizes = Counter(library for libraries in names.values() for library in libraries)
+    return {
+        name: frozenset(
+            {library if sizes[library] >= LIBRARY_MIN else OTHER_LIBRARIES for library in libraries}
+            or {NO_LIBRARY}
+        )
+        for name, libraries in names.items()
+    }
+
+
+def library_groups() -> list[tuple[str, int]]:
+    """List the groups of the library filter with their number of manuscripts.
+
+    :return: ``(group, manuscripts)``, the largest groups first, then
+        :data:`OTHER_LIBRARIES` and :data:`NO_LIBRARY`.
+    :rtype: list[tuple[str, int]]
+    """
+    sizes = Counter(group for groups in manuscript_libraries().values() for group in groups)
+    last = (OTHER_LIBRARIES, NO_LIBRARY)
+    return sorted(
+        sizes.items(),
+        key=lambda item: (item[0] in last, last.index(item[0]) if item[0] in last else -item[1]),
     )
 
 
+def read_filters() -> dict[str, Any]:
+    """Read the filters of the home page for the current request.
+
+    The query parameters set them and are then kept in the session (``reset`` clears
+    them): ``status`` (``all``, ``todo`` or ``done``), ``library`` (the groups of
+    :func:`library_groups` to show, all by default; ``filters=1`` tells that the form
+    was sent, so that none checked can be told from not sent) and ``labeled`` (``1`` to
+    show only the manuscripts with TIMEL labels, see :func:`labeled_manuscripts`).
+
+    :return: ``status``, ``libraries`` (the groups shown, or None for all of them) and
+        ``labeled`` (bool).
+    :rtype: dict[str, Any]
+    """
+    if "reset" in request.args:
+        session.pop("filters", None)
+    elif "filters" in request.args:
+        groups = [group for group, _ in library_groups()]
+        chosen = [group for group in request.args.getlist("library") if group in groups]
+        session["filters"] = {
+            "status": request.args.get("status")
+            if request.args.get("status") in ("todo", "done")
+            else "all",
+            "libraries": None if len(chosen) == len(groups) else chosen,
+            "labeled": request.args.get("labeled") == "1",
+        }
+    return {"status": "all", "libraries": None, "labeled": False, **session.get("filters", {})}
+
+
 def hidden_manuscripts() -> frozenset[str]:
-    """Read the "Vatican manuscripts" filter for the current request.
+    """Return the manuscripts hidden by the library and indexing filters of the home page.
 
-    The query parameter ``vatican`` (``hide`` or ``show``) sets the filter, which is then
-    kept in the session; the Vatican manuscripts are shown by default.
+    The flow from folio to folio ("Folio suivant à traiter") skips them too.
 
-    :return: The manuscripts to hide (see :func:`vatican_manuscripts`), or none.
+    :return: Names of the manuscripts of none of the libraries chosen, and of those without
+        TIMEL labels when only the indexed ones are shown (none hidden by default).
     :rtype: frozenset[str]
     """
-    if "vatican" in request.args:
-        session["hide_vatican"] = request.args["vatican"] == "hide"
-    return vatican_manuscripts() if session.get("hide_vatican", False) else frozenset()
+    filters = read_filters()
+    hidden = set()
+    if filters["libraries"] is not None:
+        chosen = set(filters["libraries"])
+        hidden |= {name for name, groups in manuscript_libraries().items() if not groups & chosen}
+    if filters["labeled"]:
+        hidden |= set(MANUSCRIPTS) - labeled_manuscripts()
+    return frozenset(hidden)
 
 
 def annotated_source_folios() -> set[str]:
@@ -919,19 +1439,39 @@ def annotated_source_folios() -> set[str]:
     return {Path(image[len(prefix) :]).stem for image in ANNOTATIONS if image.startswith(prefix)}
 
 
-def scored_filter() -> bool:
-    """Read the "pairs with a score only" filter for the current request.
+@app.template_filter("num")
+def format_number(n: int) -> str:
+    """Format a count for the pages, with a narrow no-break space between thousands.
 
-    The query parameter ``scored`` (``only`` or ``all``) sets the filter, which is then
-    kept in the session; otherwise the value of the session is used, the filter being on
-    by default. It applies to the home page, the bookmarks and the verification flow.
+    A filter rather than a template macro: the home page formats tens of thousands of
+    figures, and a filter is much faster to call.
 
-    :return: True when only the pairs with a matching score are taken into account.
-    :rtype: bool
+    :param n: Count.
+    :type n: int
+    :return: The count, e.g. ``31\u202f960``.
+    :rtype: str
     """
-    if "scored" in request.args:
-        session["scored_only"] = request.args["scored"] == "only"
-    return session.get("scored_only", True)
+    return f"{n:,}".replace(",", "\u202f")
+
+
+@app.template_filter("pct")
+def format_share(n: float, total: float) -> str:
+    """Format the share of a count in a total, as a percentage with one decimal.
+
+    :param n: Count.
+    :type n: float
+    :param total: Total (the share is 0 when it is 0).
+    :type total: float
+    :return: The share, e.g. ``12,5 %``; a share that would round to 0 or 100 without
+        being so is given as ``< 0,1 %`` or ``> 99,9 %``.
+    :rtype: str
+    """
+    share = 100 * n / total if total else 0
+    if 0 < share < 0.05:
+        return "< 0,1 %"
+    if 99.95 <= share < 100:
+        return "> 99,9 %"
+    return f"{share:.1f} %".replace(".", ",")
 
 
 def wants_json() -> bool:
@@ -1054,100 +1594,92 @@ def logout() -> Response:
 
 @app.route("/")
 def index() -> str:
-    """Home page: corpus figures, pairs by verdict and the list of manuscripts.
+    """Home page: progress of the review, filters and the list of manuscripts.
 
-    Pairs are counted by current verdict: ``valid``, ``not_valid`` or ``unresolved``
-    (no verdict yet), overall and for each manuscript. For each manuscript, the images
-    already annotated (plain, detail or double page) are counted too, out of the source
-    images of its folios and its distinct candidate images, as shown by the filters; and
-    so are they for all the manuscripts listed.
+    A folio is done once nothing is left to do on it (see :func:`folio_status`); a
+    manuscript is done once all its folios are. The filters (see :func:`read_filters`)
+    keep the manuscripts of some digital libraries, and those left to do or done; the
+    "Reprendre" button opens the first folio left to do among the libraries shown.
 
-    The query parameter ``empty`` (``show`` or ``hide``) shows or hides the folios without
-    candidate. Once hidden, they are left out of the folio counts, and the manuscripts
-    whose folios all lack candidates are left out of the list.
-
-    The query parameter ``scored`` (``only`` or ``all``) keeps only the pairs with a
-    matching score, or all of them: the counts, the list and the "Continuer" link then
-    take into account only these pairs (and the folios without candidate are hidden, as
-    they have none). The query parameter ``vatican`` (``hide`` or ``show``) hides or shows
-    the manuscripts of the Vatican Library, for the list, the counts and the "Continuer"
-    link (see :func:`hidden_manuscripts`). The choices are kept in the session; only the
-    pairs with a score are kept by default (see :func:`scored_filter`).
+    The list of manuscripts is sent as compact rows of data that the browser draws by
+    batches, so that the page shows at once even with thousands of manuscripts.
 
     :return: Rendered ``index.html`` page.
     :rtype: str
     """
-    if "empty" in request.args:
-        session["hide_empty"] = request.args["empty"] == "hide"
-    scored_only = scored_filter()
-    hide_empty = session.get("hide_empty", False) or scored_only
+    filters = read_filters()
     excluded = hidden_manuscripts()
-    annotated_sources = annotated_source_folios()
-    shown_sources, shown_images = [], set()
-    rows = []
-    for name, items in MANUSCRIPTS.items():
+    tagged = annotated_source_folios()
+    flags = manuscript_flags()
+    rows, totals, folios, folios_done, folios_linked, empty = [], Counter(), 0, 0, 0, 0
+    for rank, (name, items) in enumerate(MANUSCRIPTS.items(), 1):
         if name in excluded:
             continue
-        kept = [it for it in items if candidates(it, scored_only)] if hide_empty else items
-        if not kept:
+        statuses = [folio_status(name, it, tagged) for it in items]
+        done = sum(s["done"] for s in statuses)
+        if filters["status"] != "all" and filters["status"] != (
+            "done" if done == len(items) else "todo"
+        ):
             continue
-        pairs = [(it["folio"]["id"], c["@id"]) for it in kept for c in candidates(it, scored_only)]
-        counts = Counter(RESULTS.get((name, s, t), "unresolved") for s, t in pairs)
-        sources = [it["folio"]["id"] for it in kept if it["folio"]["filename"] != "null"]
-        images = {image_id(c) for it in kept for c in candidates(it, scored_only)}
-        sources_left = sum(folio not in annotated_sources for folio in sources)
-        images_left = sum(image not in ANNOTATIONS for image in images)
-        shown_sources += sources
-        shown_images |= images
-        rows.append(
-            {
-                "name": name,
-                "folios": len(kept),
-                "empty": sum(not it["canvases"] for it in items),
-                "pairs": len(pairs),
-                "done": counts["valid"] + counts["not_valid"],
-                "counts": counts,
-                "to_annotate": {
-                    "left": sources_left + images_left,
-                    "total": len(sources) + len(images),
-                    "sources_left": sources_left,
-                    "sources": len(sources),
-                    "candidates_left": images_left,
-                    "candidates": len(images),
-                },
-            }
+        counts = Counter(
+            RESULTS.get((name, it["folio"]["id"], c["@id"]), "unresolved")
+            for it in items
+            for c in it["canvases"]
         )
+        flag = flags.get(name, {})
+        libraries = library_names()[name] or flag.get("libraries", ())
+        no_candidates = sum(not it["canvases"] for it in items)
+        linked = sum(s["valid"] > 0 for s in statuses)
+        # Row of the list (see the script of index.html): name, libraries, folios,
+        # folios done, pairs, valid pairs, not valid pairs, folios without candidate, flag,
+        # folios linked, label of the manuscript, order number in the whole list.
+        rows.append(
+            [
+                name,
+                ", ".join(libraries),
+                len(items),
+                done,
+                sum(counts.values()),
+                counts["valid"],
+                counts["not_valid"],
+                no_candidates,
+                "none" if flag.get("no_candidate") else "untested" if flag.get("untested") else "",
+                linked,
+                METADATA.get(name, {}).get("label", ""),
+                rank,
+            ]
+        )
+        folios_linked += linked
+        totals += counts
+        folios += len(items)
+        folios_done += done
+        empty += no_candidates
     first = next((name for name in MANUSCRIPTS if name not in excluded), None)
-    todo = next_todo(first, scored_only=scored_only, exclude=excluded) if first else None
-    totals = sum((r["counts"] for r in rows), Counter())
+    pairs = sum(totals.values())
     return render_template(
         "index.html",
         rows=rows,
-        todo=todo,
-        hide_empty=hide_empty,
-        scored_only=scored_only,
-        hide_vatican=bool(excluded),
-        images_annotated=sum(f in annotated_sources for f in shown_sources)
-        + sum(image in ANNOTATIONS for image in shown_images),
-        images_total=len(shown_sources) + len(shown_images),
-        manuscripts=len(rows),
-        hidden=len(MANUSCRIPTS) - len(rows),
-        folios=sum(r["folios"] for r in rows),
-        empty=sum(not it["canvases"] for items in MANUSCRIPTS.values() for it in items),
-        done=totals["valid"] + totals["not_valid"],
-        total=sum(r["pairs"] for r in rows),
+        todo=next_todo(first, exclude=excluded) if first else None,
+        filters=filters,
+        groups=library_groups(),
+        labeled=len(labeled_manuscripts()),
+        all_manuscripts=len(MANUSCRIPTS),
+        folios=folios,
+        folios_done=folios_done,
+        folios_linked=folios_linked,
+        empty=empty,
+        pairs=pairs,
+        checked=totals["valid"] + totals["not_valid"],
         totals=totals,
         verdicts=VERDICT_LABELS,
-        slices=pie_slices(totals, sum(r["pairs"] for r in rows)),
+        slices=pie_slices(totals, pairs),
         annotations=annotation_stats(),
     )
 
 
 @app.route("/<manuscript>/")
 def manuscript(manuscript: str) -> Response:
-    """Open a manuscript at its first folio left to check (its first folio if all are done).
-
-    Only the pairs with a score are taken into account when the home page keeps only them.
+    """Open a manuscript at its first folio left to do (its first folio if all are done).
 
     :param manuscript: Manuscript name.
     :type manuscript: str
@@ -1156,14 +1688,31 @@ def manuscript(manuscript: str) -> Response:
     :raises NotFound: If the manuscript does not exist.
     """
     items = MANUSCRIPTS.get(manuscript) or abort(404)
-    scored_only = scored_filter()
-    index = next((i for i, it in enumerate(items) if not is_done(manuscript, it, scored_only)), 0)
+    tagged = annotated_source_folios()
+    index = next(
+        (i for i, it in enumerate(items) if not folio_status(manuscript, it, tagged)["done"]), 0
+    )
     return redirect(url_for("folio", manuscript=manuscript, index=index))
+
+
+def status_payload(manuscript: str, item: Json) -> dict[str, Any]:
+    """Build what the folio page needs to show what is left to do on a folio.
+
+    :param manuscript: Manuscript name.
+    :type manuscript: str
+    :param item: Folio entry (``folio`` and ``canvases``).
+    :type item: Json
+    :return: ``status`` (see :func:`folio_status`) and ``status_html`` (the rendered
+        ``_status.html`` block).
+    :rtype: dict[str, Any]
+    """
+    status = folio_status(manuscript, item, annotated_source_folios())
+    return {"status": status, "status_html": render_template("_status.html", status=status)}
 
 
 @app.route("/<manuscript>/<int:index>")
 def folio(manuscript: str, index: int) -> str:
-    """Comparison page: the source image of a folio next to its candidate canvases.
+    """Review page of a folio: the source image next to its candidate canvases.
 
     :param manuscript: Manuscript name.
     :type manuscript: str
@@ -1175,6 +1724,7 @@ def folio(manuscript: str, index: int) -> str:
     """
     items, item = get_item(manuscript, index)
     source = item["folio"]["id"]
+    tagged = annotated_source_folios()
     # The identifier of the source image already annotated, if any, else the most likely.
     images = source_images(item["folio"])
     source_image = next((image for image in images if image in ANNOTATIONS), images[0])
@@ -1184,31 +1734,49 @@ def folio(manuscript: str, index: int) -> str:
             "label": label(c),
             "tiles": target_tiles(c),
             "manifest": c.get("manifest_url"),
+            "library": library_name(c.get("manifest_url") or c["@id"]),
             "score": match_score(c),
+            "position": source_position(c),
             "verdict": RESULTS.get((manuscript, source, c["@id"])),
             "annotation": ANNOTATIONS.get(image_id(c)),
             "manual": c.get("manual", False),
         }
         for c in item["canvases"]
     ]
-    # Manifests of the candidates of the manuscript, the most frequent first: the ones to
-    # leaf through to add a candidate by hand.
-    manifests = Counter(
-        c["manifest_url"] for it in items for c in it["canvases"] if c.get("manifest_url")
-    )
+    comment = BOOKMARKS.get((manuscript, source))
+    initials, text = split_comment(comment["note"]) if comment else ("", "")
+    status = folio_status(manuscript, item, tagged)
     return render_template(
         "folio.html",
         manuscript=manuscript,
         index=index,
         count=len(items),
         folio=item["folio"],
+        has_source=has_source_image(item),
         source_tiles=source_tiles(item["folio"]),
         source_image=source_image,
         source_annotation=ANNOTATIONS.get(source_image),
         candidates=candidates,
-        bookmark=BOOKMARKS.get((manuscript, source)),
+        comment={"initials": initials, "text": text, "timestamp": comment["timestamp"]}
+        if comment
+        else None,
+        initials=initials or session.get("initials", ""),
+        not_found=NOT_FOUND.get((manuscript, source)),
+        status=status,
+        folios=[
+            {"label": it["folio"]["folio"], "done": folio_status(manuscript, it, tagged)["done"]}
+            for it in items
+        ],
+        next_folio=next_todo(manuscript, index, hidden_manuscripts()),
         annotation_labels=ANNOTATION_LABELS,
-        manifests=[url for url, _ in manifests.most_common()],
+        annotation_help=ANNOTATION_HELP,
+        framing_labels=FRAMING_LABELS,
+        match_frame=MATCH_FRAME,
+        source_kinds=SOURCE_KINDS,
+        manifests=manuscript_manifests(manuscript),
+        no_candidate=manuscript_flags().get(manuscript, {}).get("no_candidate", False),
+        metadata=METADATA.get(manuscript),
+        labels=folio_labels(source),
     )
 
 
@@ -1217,14 +1785,12 @@ def verify() -> Response:
     """Save the verdict of one (source, target) pair sent by a folio page form.
 
     Expects the form fields ``manuscript``, ``index``, ``target`` and ``verification``.
-    When this verdict completes the folio, the next page is the next folio to check;
-    otherwise (or when correcting an already checked folio) it is the same page. When the
-    home page keeps only the pairs with a score, only these pairs are taken into account;
-    when it hides the Vatican manuscripts, the next folio is not taken from them.
+    The page stays on the folio: the folio may still need kinds of image, a manual
+    search or a comment.
 
-    :return: For the page's JavaScript, JSON ``{"verdict": ..., "next": ...}`` where
-        ``next`` is the URL of the next folio, or null to stay on the page; otherwise a
-        redirection to the next page.
+    :return: For the page's JavaScript, JSON ``{"verdict": ..., "status": ...,
+        "status_html": ...}`` (see :func:`status_payload`); otherwise a redirection to the
+        folio page.
     :rtype: Response
     :raises NotFound: If the manuscript or the folio does not exist.
     :raises BadRequest: If a field is missing or the verdict or the target is invalid.
@@ -1233,62 +1799,67 @@ def verify() -> Response:
     index = request.form.get("index", -1, type=int)
     target = request.form["target"]
     verdict = request.form["verification"]
-    items, item = get_item(manuscript, index)
+    _, item = get_item(manuscript, index)
     if verdict not in VERDICTS or target not in {c["@id"] for c in item["canvases"]}:
         abort(400)
-    scored_only = scored_filter()
     key = (manuscript, item["folio"]["id"], target)
     with exclusive():
-        was_done = is_done(manuscript, item, scored_only)
         RESULTS[key] = verdict
         append_result(key, verdict)
-    next_url = None
-    if (
-        not was_done
-        and is_done(manuscript, item, scored_only)
-        and (todo := next_todo(manuscript, index, scored_only, hidden_manuscripts()))
-    ):
-        next_url = url_for("folio", manuscript=todo[0], index=todo[1])
     if wants_json():
-        return jsonify(verdict=verdict, next=next_url)
-    return redirect(next_url or url_for("folio", manuscript=manuscript, index=index))
+        return jsonify(verdict=verdict, **status_payload(manuscript, item))
+    return redirect(url_for("folio", manuscript=manuscript, index=index))
 
 
 @app.post("/bookmark")
 def bookmark() -> Response:
-    """Add, update or remove the bookmark of a folio, sent by a folio page form.
+    """Save or remove the comment of a folio, sent by a folio page form.
 
-    Expects the form fields ``manuscript``, ``index``, ``action`` (``add`` or ``remove``)
-    and, for ``add``, an optional ``note``. Adding an already bookmarked folio updates its
-    note and moves it to the end of the list. The folio stays in the verification flow.
+    Expects the form fields ``manuscript``, ``index``, ``action`` (``save`` or
+    ``remove``) and, for ``save``, ``initials`` (of the author, kept in the session for
+    the next comments) and ``comment``. The comment is saved as
+    ``recette@<initials>=<text>`` in :data:`BOOKMARKS_TSV`, replacing the former one,
+    and moves to the end of the list.
 
-    :return: For the page's JavaScript, JSON ``{"bookmark": ...}`` with the saved
-        bookmark, or null once removed; otherwise a redirection to the same folio page.
+    :return: For the page's JavaScript, JSON ``{"comment": ...}`` with ``initials``,
+        ``text`` and ``timestamp``, or null once removed; otherwise a redirection to the
+        same folio page.
     :rtype: Response
     :raises NotFound: If the manuscript or the folio does not exist.
-    :raises BadRequest: If a field is missing or the action is invalid.
+    :raises BadRequest: If a field is missing or invalid.
     """
     manuscript = request.form["manuscript"]
     index = request.form.get("index", -1, type=int)
     action = request.form["action"]
     _, item = get_item(manuscript, index)
-    if action not in ("add", "remove"):
+    initials = request.form.get("initials", "").strip()
+    # Tabs and line breaks would split the TSV row: collapse whitespace.
+    text = " ".join(request.form.get("comment", "").split())
+    if action not in ("save", "remove") or (
+        action == "save" and not (re.fullmatch(r"[^=@\s]{1,12}", initials) and text)
+    ):
         abort(400)
     key = (manuscript, item["folio"]["id"])
     with exclusive():
         BOOKMARKS.pop(key, None)
-        if action == "add":
+        if action == "save":
             BOOKMARKS[key] = {
                 "manuscript": manuscript,
                 "source": key[1],
                 "folio": item["folio"]["folio"],
-                # Tabs and line breaks would split the TSV row: collapse whitespace.
-                "note": " ".join(request.form.get("note", "").split()),
+                "note": f"recette@{initials}={text}",
                 "timestamp": now(),
             }
         save_bookmarks()
+    if action == "save":
+        session["initials"] = initials
+    saved = BOOKMARKS.get(key)
+    comment = None
+    if saved:
+        author, body = split_comment(saved["note"])
+        comment = {"initials": author, "text": body, "timestamp": saved["timestamp"]}
     if wants_json():
-        return jsonify(bookmark=BOOKMARKS.get(key))
+        return jsonify(comment=comment)
     return redirect(url_for("folio", manuscript=manuscript, index=index))
 
 
@@ -1297,16 +1868,18 @@ def annotate() -> Response:
     """Save the kind of a source or candidate image (or remove it), sent by a folio page.
 
     Expects the form fields ``manuscript``, ``index``, ``annotation`` (one of
-    :data:`ANNOTATION_LABELS`, or none to remove the annotation) and either ``target``
-    (candidate canvas) or ``image`` (identifier of the source image opened by the page,
-    one of :func:`source_images`; an annotation saved under another identifier of the
-    same source image is replaced). An image has one kind at most: if several are sent
-    (form submitted without JavaScript), the one that differs from the saved kind wins.
-    The annotation belongs to the image, so it is shared by all the folios that have
-    this image.
+    :data:`ANNOTATION_LABELS` for a candidate, of :data:`SOURCE_KINDS` for the source
+    image, or none to remove the annotation) and either ``target`` (candidate canvas) or
+    ``image`` (identifier of the source image opened by the page, one of
+    :func:`source_images`; an annotation saved under another identifier of the same
+    source image is replaced). An image has one kind at most: if several are sent (form
+    submitted without JavaScript), the one that differs from the saved kind wins. The
+    annotation belongs to the image, so it is shared by all the folios that have this
+    image.
 
-    :return: For the page's JavaScript, JSON ``{"annotation": ...}`` with the saved kind,
-        or null once removed; otherwise a redirection to the same folio page.
+    :return: For the page's JavaScript, JSON ``{"annotation": ..., "status": ...,
+        "status_html": ...}`` with the saved kind (null once removed); otherwise a
+        redirection to the same folio page.
     :rtype: Response
     :raises NotFound: If the manuscript or the folio does not exist.
     :raises BadRequest: If a field is missing, or the image or the kind is invalid.
@@ -1317,12 +1890,14 @@ def annotate() -> Response:
     if "target" in request.form:
         canvas = next((c for c in item["canvases"] if c["@id"] == request.form["target"]), None)
         keys = [image_id(canvas)] if canvas else []
+        allowed = ANNOTATION_LABELS
     else:
         image = request.form.get("image")
         images = source_images(item["folio"])
         keys = [image, *(other for other in images if other != image)] if image in images else []
+        allowed = SOURCE_KINDS
     kinds = [LEGACY_ANNOTATIONS.get(kind, kind) for kind in request.form.getlist("annotation")]
-    if not keys or any(kind not in ANNOTATION_LABELS for kind in kinds):
+    if not keys or any(kind not in allowed for kind in kinds):
         abort(400)
     with exclusive():
         current = next((ANNOTATIONS[key] for key in keys if key in ANNOTATIONS), None)
@@ -1334,7 +1909,48 @@ def annotate() -> Response:
             ANNOTATIONS[keys[0]] = kind
         save_annotations()
     if wants_json():
-        return jsonify(annotation=kind)
+        return jsonify(annotation=kind, **status_payload(manuscript, item))
+    return redirect(url_for("folio", manuscript=manuscript, index=index))
+
+
+@app.post("/not_found")
+def not_found() -> Response:
+    """Declare that no view of a folio was found after a manual search, or cancel it.
+
+    Expects the form fields ``manuscript``, ``index`` and ``action`` (``add`` or
+    ``remove``). The folio is then done without a valid candidate: the image of the base
+    Images will be kept. A folio with a valid candidate cannot be declared so.
+
+    :return: For the page's JavaScript, JSON ``{"not_found": ..., "status": ...,
+        "status_html": ...}`` with the saved row (null once cancelled); otherwise a
+        redirection to the same folio page.
+    :rtype: Response
+    :raises NotFound: If the manuscript or the folio does not exist.
+    :raises BadRequest: If a field is missing or the action is invalid.
+    :raises Conflict: If the folio has a valid candidate.
+    """
+    manuscript = request.form["manuscript"]
+    index = request.form.get("index", -1, type=int)
+    action = request.form["action"]
+    _, item = get_item(manuscript, index)
+    if action not in ("add", "remove"):
+        abort(400)
+    key = (manuscript, item["folio"]["id"])
+    with exclusive():
+        if action == "add":
+            if folio_status(manuscript, item, set())["valid"]:
+                abort(409)
+            NOT_FOUND[key] = {
+                "manuscript": manuscript,
+                "source": key[1],
+                "folio": item["folio"]["folio"],
+                "timestamp": now(),
+            }
+        else:
+            NOT_FOUND.pop(key, None)
+        save_not_found()
+    if wants_json():
+        return jsonify(not_found=NOT_FOUND.get(key), **status_payload(manuscript, item))
     return redirect(url_for("folio", manuscript=manuscript, index=index))
 
 
@@ -1361,7 +1977,8 @@ def add_manual() -> Response:
     and the ``label``, ``image`` (IIIF image service), ``width`` and ``height`` of the
     canvas as read in the manifest by the page, and an optional ``annotation`` (kind of
     the image, see :data:`ANNOTATION_LABELS`). The candidate is saved in
-    :data:`MANUAL_TSV`, the pair gets the verdict ``valid``, and the image its kind.
+    :data:`MANUAL_TSV`, the pair gets the verdict ``valid``, and the image its kind; a
+    folio declared without any view found no longer is.
 
     :return: For the page's JavaScript, JSON ``{"canvas": ...}``; otherwise a redirection to
         the same folio page.
@@ -1407,6 +2024,8 @@ def add_manual() -> Response:
         apply_manual()
         RESULTS[key] = "valid"
         append_result(key, "valid")
+        if NOT_FOUND.pop(key[:2], None):
+            save_not_found()
         if image and kind:
             ANNOTATIONS.pop(image, None)
             ANNOTATIONS[image] = kind
@@ -1445,25 +2064,431 @@ def remove_manual() -> Response:
 
 @app.route("/bookmarks")
 def bookmarks() -> str:
-    """Bookmarks page: the folios set aside, the most recent last.
-
-    With the "pairs with a score only" filter (see :func:`scored_filter`), only the folios
-    with at least one candidate with a score are listed.
+    """Comments page: the folios with a comment, the most recent last.
 
     :return: Rendered ``bookmarks.html`` page.
     :rtype: str
     """
-    scored_only = scored_filter()
     rows = []
     for b in BOOKMARKS.values():
+        initials, text = split_comment(b["note"])
         index = folio_index(b["manuscript"], b["source"])
-        canvases = MANUSCRIPTS[b["manuscript"]][index]["canvases"] if index is not None else []
-        scores = [score for c in canvases if (score := match_score(c)) is not None]
-        if scored_only and not scores:
+        rows.append({**b, "index": index, "initials": initials, "text": text})
+    return render_template("bookmarks.html", rows=rows)
+
+
+def training_use(source_kind: str | None, kind: str | None, position: Json | None) -> str:
+    """Tell how a validated view of a folio can serve the training dataset.
+
+    Provisional rules, to be refined: with the box of the matching (see
+    :func:`source_position`), the framing decides (same framing: as it is; wider view: to
+    crop to the box of the source; partial view: its labels are uncertain). Without box
+    (view added by hand, or found from its label only), the kinds of view decide (same
+    kind: as it is; a larger view than the source, e.g. a whole folio for a detail: to
+    crop; a smaller one, or a detail of a detail: partial; a kind missing: unknown).
+
+    :param source_kind: Kind of view of the source image, or None.
+    :type source_kind: str | None
+    :param kind: Kind of view of the validated view, or None.
+    :type kind: str | None
+    :param position: Position of the source in the view (see :func:`source_position`), or
+        None.
+    :type position: Json | None
+    :return: ``direct``, ``crop``, ``partial`` or ``unknown`` (see :data:`TRAINING_USES`).
+    :rtype: str
+    """
+    if position:
+        return {"same": "direct", "wider": "crop", "partial": "partial"}[position["framing"]]
+    if not source_kind or not kind:
+        return "unknown"
+    if kind == "detail_zoom":
+        return "partial"
+    if kind == source_kind:
+        return "direct"
+    size = {"detail": 0, "plain": 1, "double_page": 2}
+    return "crop" if size[kind] > size[source_kind] else "partial"
+
+
+@app.route("/dataset")
+def dataset() -> str:
+    """Preview of the training dataset: the indexed folios and their validated views.
+
+    The folios with TIMEL labels (see :func:`load_labels`) are counted with their
+    validated views, sorted by use for the training (see :func:`training_use`), and their
+    labels by coverage; the indexed images outside the delivery (manuscripts without IIIF
+    digitisation, see :func:`load_outside_folios`) are counted and shown too. The query
+    parameters filter the folios shown below, by pages of :data:`DATASET_PAGE_SIZE`:
+    ``label`` (text in the name of a label), ``linked`` (``1``: with a validated view, the
+    default; ``0``: in the delivery, without; ``out``: outside the delivery; ``all``),
+    ``use`` (a use of :data:`TRAINING_USES` that one of their views has) and ``page``.
+
+    :return: Rendered ``dataset.html`` page.
+    :rtype: str
+    """
+    text = request.args.get("label", "").strip()
+    linked = request.args.get("linked", "1")
+    use = request.args.get("use", "")
+    page = max(request.args.get("page", 1, type=int), 1)
+    wanted = (
+        {leaf for leaf, info in LABELS.items() if text.lower() in info["label"].lower()}
+        if text
+        else None
+    )
+    counts, all_labels, linked_labels, usable_labels = Counter(), Counter(), Counter(), Counter()
+    shown = []
+    for name, items in MANUSCRIPTS.items():
+        for index, item in enumerate(items):
+            source = item["folio"]["id"]
+            leaves = FOLIO_LABELS.get(source)
+            if not leaves:
+                continue
+            images = source_images(item["folio"])
+            source_kind = next((ANNOTATIONS[i] for i in images if i in ANNOTATIONS), None)
+            views = []
+            for position, canvas in enumerate(item["canvases"]):
+                if RESULTS.get((name, source, canvas["@id"])) != "valid":
+                    continue
+                kind = ANNOTATIONS.get(image_id(canvas))
+                views.append(
+                    {
+                        "use": training_use(source_kind, kind, source_position(canvas)),
+                        "kind": kind,
+                        "position": position,
+                        "label": label(canvas),
+                        "thumbnails": target_thumbnails(canvas),
+                    }
+                )
+            usable = any(v["use"] in ("direct", "crop") for v in views)
+            counts["folios"] += 1
+            counts["linked"] += bool(views)
+            counts["usable"] += usable
+            counts.update(v["use"] for v in views)
+            all_labels.update(leaves)
+            if views:
+                linked_labels.update(leaves)
+            if usable:
+                usable_labels.update(leaves)
+            if (
+                (wanted is not None and not wanted.intersection(leaves))
+                or linked == "out"
+                or (linked == "1" and not views)
+                or (linked == "0" and views)
+                or (use and not any(v["use"] == use for v in views))
+            ):
+                continue
+            shown.append(
+                lambda name=name, index=index, item=item, kind=source_kind, views=views: {
+                    "manuscript": name,
+                    "index": index,
+                    "folio": item["folio"]["folio"],
+                    "metadata": METADATA.get(name, {}).get("label", ""),
+                    "source": source_thumbnails(item["folio"]) if has_source_image(item) else [],
+                    "source_kind": kind,
+                    "views": views,
+                    "outside": False,
+                    "labels": [LABELS[leaf]["label"] for leaf in FOLIO_LABELS[item["folio"]["id"]]],
+                }
+            )
+    # Indexed images outside the delivery: no validated view can exist for them.
+    outside_labels = Counter()
+    for folio, info in OUTSIDE_FOLIOS.items():
+        leaves = FOLIO_LABELS[folio]
+        counts["outside"] += 1
+        all_labels.update(leaves)
+        outside_labels.update(leaves)
+        if (
+            (wanted is not None and not wanted.intersection(leaves))
+            or linked not in ("out", "all")
+            or use
+        ):
             continue
-        rows.append({**b, "index": index, "score": max(scores, default=None)})
+        shown.append(
+            lambda info=info, leaves=leaves: {
+                **info,
+                "index": None,
+                "source": source_thumbnails(info),
+                "source_kind": None,
+                "views": [],
+                "outside": True,
+                "labels": [LABELS[leaf]["label"] for leaf in leaves],
+            }
+        )
+    pages = max((len(shown) + DATASET_PAGE_SIZE - 1) // DATASET_PAGE_SIZE, 1)
+    page = min(page, pages)
+    # Only the cards of the page are built (their thumbnails...).
+    cards = [card() for card in shown[(page - 1) * DATASET_PAGE_SIZE : page * DATASET_PAGE_SIZE]]
+    top = [
+        {
+            "label": LABELS[leaf]["label"],
+            "path": " › ".join(LABELS[leaf]["path"]),
+            "folios": n,
+            "outside": outside_labels[leaf],
+            "linked": linked_labels[leaf],
+            "usable": usable_labels[leaf],
+        }
+        for leaf, n in all_labels.most_common(25)
+    ]
     return render_template(
-        "bookmarks.html", rows=rows, total=len(BOOKMARKS), scored_only=scored_only
+        "dataset.html",
+        counts=counts,
+        manuscripts=len(labeled_manuscripts()),
+        outside_manuscripts=len({info["manuscript"] for info in OUTSIDE_FOLIOS.values()}),
+        labels_total=len(all_labels),
+        labels_linked=len(linked_labels),
+        labels_usable=len(usable_labels),
+        top=top,
+        label_names=sorted({LABELS[leaf]["label"] for leaf in all_labels}, key=str.lower),
+        uses=TRAINING_USES,
+        kinds=ANNOTATION_LABELS,
+        cards=cards,
+        found=len(shown),
+        page=page,
+        pages=pages,
+        args={"label": text, "linked": linked, "use": use},
+    )
+
+
+# Columns of the table of the validated links in the export (see export_archive()).
+LINK_FIELDS = [
+    "manuscript",
+    "institution",
+    "call_number",
+    "title",
+    "folio_id",
+    "folio",
+    "source_image",
+    "source_kind",
+    "canvas",
+    "manifest",
+    "library",
+    "canvas_label",
+    "image",
+    "kind",
+    "score",
+    "framing",
+    "source_visible",
+    "training_use",
+    "manual",
+    "verdict_date",
+]
+
+
+def documentary_dataset() -> Json:
+    """Gather the documentary dataset: every source image with its links and metadata.
+
+    For each manuscript, its metadata (row of :data:`METADATA_CSV`), its known manifests
+    and flags; for each of its folios, the source image, its kind of view, its TIMEL
+    labels, its comment, whether it is done or declared without view; for each candidate,
+    its verdict and date, kind of view, box and framing of the source, and, for a validated
+    one, its use for the training (provisional rules, see :func:`training_use`). The
+    links are the candidates with the verdict ``valid``.
+
+    :return: ``generated`` (date), ``counts``, ``vocabulary`` (labels of the verdicts,
+        kinds of view, framings and uses) and ``manuscripts``.
+    :rtype: Json
+    """
+    rows = {}
+    if METADATA_CSV.exists():
+        with METADATA_CSV.open(newline="") as f:
+            for r in csv.DictReader(f):
+                rows[r["id"]] = {
+                    k: ("" if v.strip() == "blank" else v.strip()) for k, v in r.items()
+                }
+    dates = {}
+    with RESULTS_TSV.open(newline="") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            dates[r["manuscript"], r["source"], r["target"]] = r["timestamp"]
+    tagged = annotated_source_folios()
+    counts = Counter()
+    manuscripts = []
+    for name, items in MANUSCRIPTS.items():
+        folios = []
+        for item in items:
+            source = item["folio"]["id"]
+            images = source_images(item["folio"]) if has_source_image(item) else []
+            source_image = next(
+                (i for i in images if i in ANNOTATIONS), images[0] if images else None
+            )
+            source_kind = ANNOTATIONS.get(source_image) if source_image else None
+            comment = BOOKMARKS.get((name, source))
+            initials, text = split_comment(comment["note"]) if comment else ("", "")
+            candidates = []
+            for canvas in item["canvases"]:
+                key = (name, source, canvas["@id"])
+                verdict = RESULTS.get(key)
+                kind = ANNOTATIONS.get(image_id(canvas))
+                position = source_position(canvas)
+                match = canvas.get("matchResult") or {}
+                candidates.append(
+                    {
+                        "canvas": canvas["@id"],
+                        "manifest": canvas.get("manifest_url"),
+                        "library": library_name(canvas.get("manifest_url") or canvas["@id"]),
+                        "label": label(canvas),
+                        "image": image_id(canvas),
+                        "width": canvas.get("width"),
+                        "height": canvas.get("height"),
+                        "score": match.get("score"),
+                        "inliers": match.get("inliers"),
+                        "from_label_identification": match.get("from_label_identification"),
+                        "bbox": position["bbox"] if position else None,
+                        "source_visible": round(position["visible"], 3) if position else None,
+                        "framing": position["framing"] if position else None,
+                        "manual": bool(canvas.get("manual")),
+                        "verdict": verdict,
+                        "verdict_date": dates.get(key) if verdict else None,
+                        "kind": kind,
+                        "training_use": training_use(source_kind, kind, position)
+                        if verdict == "valid"
+                        else None,
+                    }
+                )
+            status = folio_status(name, item, tagged)
+            counts["folios"] += 1
+            counts["candidates"] += len(candidates)
+            counts["links"] += status["valid"]
+            counts["folios_linked"] += status["valid"] > 0
+            counts["folios_done"] += status["done"]
+            counts["folios_not_found"] += status["not_found"]
+            folios.append(
+                {
+                    "folio_id": source,
+                    "folio": item["folio"]["folio"],
+                    "alhoma_id": item["folio"].get("alhoma_id"),
+                    "source_image": source_image,
+                    "source_kind": source_kind,
+                    "labels": [
+                        {
+                            "id": leaf,
+                            "label": LABELS[leaf]["label"],
+                            "path": list(LABELS[leaf]["path"]),
+                        }
+                        for leaf in FOLIO_LABELS.get(source, ())
+                    ],
+                    "comment": {"initials": initials, "text": text, "date": comment["timestamp"]}
+                    if comment
+                    else None,
+                    "not_found": status["not_found"],
+                    "done": status["done"],
+                    "candidates": candidates,
+                }
+            )
+        flags = manuscript_flags().get(name, {})
+        counts["manuscripts"] += 1
+        manuscripts.append(
+            {
+                "id": name,
+                "metadata": rows.get(name, {}),
+                "biblissima": METADATA.get(name, {}).get("links", []),
+                "manifests": manuscript_manifests(name),
+                "no_candidate": flags.get("no_candidate", False),
+                "untested_manifests": flags.get("untested", []),
+                "folios": folios,
+            }
+        )
+    return {
+        "generated": now(),
+        "counts": counts,
+        "vocabulary": {
+            "verdicts": {k: v for k, v in VERDICT_LABELS.items() if k in VERDICTS},
+            "kinds": ANNOTATION_LABELS,
+            "framings": FRAMING_LABELS,
+            "training_uses": TRAINING_USES,
+        },
+        "manuscripts": manuscripts,
+    }
+
+
+def export_archive() -> tuple[str, bytes]:
+    """Build the ZIP archive of the documentary dataset (see :func:`documentary_dataset`).
+
+    The data is gathered under the lock of the data files, so that it is consistent; the
+    archive holds ``dataset.json`` (everything), ``links.csv`` (one row per validated
+    link) and ``README.md`` (contents and figures).
+
+    :return: The file name of the archive (with the date) and its content.
+    :rtype: tuple[str, bytes]
+    """
+    with exclusive():
+        data = documentary_dataset()
+    links = io.StringIO()
+    writer = csv.DictWriter(links, LINK_FIELDS, delimiter="\t", lineterminator="\n")
+    writer.writeheader()
+    for ms in data["manuscripts"]:
+        meta = ms["metadata"]
+        for folio in ms["folios"]:
+            for c in folio["candidates"]:
+                if c["verdict"] != "valid":
+                    continue
+                writer.writerow(
+                    {
+                        "manuscript": ms["id"],
+                        "institution": meta.get("conservation_institution", ""),
+                        "call_number": meta.get("call_number", ""),
+                        "title": meta.get("title", ""),
+                        "folio_id": folio["folio_id"],
+                        "folio": folio["folio"],
+                        "source_image": folio["source_image"] or "",
+                        "source_kind": folio["source_kind"] or "",
+                        "canvas": c["canvas"],
+                        "manifest": c["manifest"] or "",
+                        "library": c["library"],
+                        "canvas_label": " ".join(c["label"].split()),
+                        "image": c["image"],
+                        "kind": c["kind"] or "",
+                        "score": "" if c["score"] is None else c["score"],
+                        "framing": c["framing"] or "",
+                        "source_visible": ""
+                        if c["source_visible"] is None
+                        else c["source_visible"],
+                        "training_use": c["training_use"] or "",
+                        "manual": "true" if c["manual"] else "false",
+                        "verdict_date": c["verdict_date"] or "",
+                    }
+                )
+    counts = data["counts"]
+    readme = f"""# Jeu de données documentaire — recette des appariements O.D.I.L
+
+Export du {data["generated"]} (application de recette, École nationale des chartes – PSL).
+
+## Contenu
+
+- `dataset.json` : tout le jeu. Pour chaque manuscrit (`manuscripts`) : ses métadonnées
+  (`metadata`, base Images et Biblissima), ses notices Biblissima, ses manifestes IIIF
+  connus et ses folios. Pour chaque folio : son image source (identifiant IIIF), son type
+  de vue, ses labels TIMEL, son commentaire, s'il est traité ou déclaré introuvable, et ses
+  candidats. Pour chaque candidat : canvas, manifeste, image, score et position de la
+  source (`bbox`, part visible, cadrage), verdict et date, type de vue et, pour une vue
+  validée, son utilisation pour l'entraînement (règles provisoires). Les **liages** sont
+  les candidats au verdict `valid`. Les libellés des codes sont dans `vocabulary`.
+- `links.csv` : un liage validé par ligne (tabulations), avec le manuscrit, le folio,
+  l'image source et la vue.
+
+## Chiffres
+
+- {counts["manuscripts"]} manuscrits, {counts["folios"]} folios, {counts["candidates"]} candidats
+- {counts["links"]} liages validés ; {counts["folios_linked"]} folios liés
+- {counts["folios_done"]} folios traités, {counts["folios_not_found"]} déclarés introuvables
+"""
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("dataset.json", json.dumps(data, ensure_ascii=False))
+        z.writestr("links.csv", links.getvalue())
+        z.writestr("README.md", readme)
+    name = f"odil_jeu_documentaire_{data['generated'][:10]}.zip"
+    return name, archive.getvalue()
+
+
+@app.route("/export")
+def export() -> Response:
+    """Download the documentary dataset, as a ZIP archive (see :func:`export_archive`).
+
+    :return: The archive, as an attachment.
+    :rtype: Response
+    """
+    name, content = export_archive()
+    return send_file(
+        io.BytesIO(content), mimetype="application/zip", as_attachment=True, download_name=name
     )
 
 

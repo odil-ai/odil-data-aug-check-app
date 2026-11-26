@@ -1,0 +1,32 @@
+{#-
+  What is left to do on a folio, shown at the top of the folio page. Rendered with the
+  page, and alone in the JSON answers of the actions, so that the page updates it in
+  place.
+
+  Context:
+    status -- see folio_status(): verdicts, source_tag, tags, search, valid, not_found,
+              done.
+-#}
+{% if status.done %}
+<p class="status-done">
+  ✓ <strong>Folio traité.</strong>
+  {% if status.not_found %}Aucune vue trouvée : l'image de la base Images sera conservée.{% endif %}
+  Vous pouvez passer au folio suivant.
+</p>
+{% else %}
+<p class="status-title">À faire sur ce folio :</p>
+<ul class="status-list">
+  {% if status.verdicts %}
+  <li><span class="step">1</span> Donner un verdict à {{ status.verdicts }} candidat{{ "s" if status.verdicts > 1 }}</li>
+  {% endif %}
+  {% if status.search %}
+  <li><span class="step">1</span> Aucun candidat valide : chercher une vue (bloc « Chercher une autre vue ») ou déclarer le folio introuvable</li>
+  {% endif %}
+  {% if status.source_tag %}
+  <li><span class="step">2</span> Choisir le type de vue de l'image source</li>
+  {% endif %}
+  {% if status.tags %}
+  <li><span class="step">2</span> Choisir le type de vue de {{ status.tags }} candidat{{ "s" if status.tags > 1 }} valide{{ "s" if status.tags > 1 }}</li>
+  {% endif %}
+</ul>
+{% endif %}

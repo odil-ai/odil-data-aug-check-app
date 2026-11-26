@@ -8,78 +8,69 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0025",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0024",
         "@type": "sc:Canvas",
-        "label": "9r",
-        "width": 1680,
-        "height": 2453,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/anno0025",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/img0025",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1361/Urb.lat.1361_0025_fa_0009r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 1680,
-              "height": 2453
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0025"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.1361/thumb/Urb.lat.1361_0025_fa_0009r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 102,
-          "height": 150
-        },
-        "canvas_index": 24,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0026",
-        "@type": "sc:Canvas",
-        "label": "9v",
+        "label": "8v",
         "width": 1690,
         "height": 2453,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/anno0026",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/anno0024",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/img0026",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/res/img0024",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1361/Urb.lat.1361_0026_fa_0009v.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1361/Urb.lat.1361_0024_fa_0008v.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
               "width": 1690,
               "height": 2453
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0026"
+            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/canvas/p0024"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.1361/thumb/Urb.lat.1361_0026_fa_0009v.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.1361/thumb/Urb.lat.1361_0024_fa_0008v.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
           "width": 103,
           "height": 150
         },
-        "canvas_index": 25,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/manifest.json",
+        "canvas_index": 23,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.1361/Urb.lat.1361_0024_fa_0008v.jp2",
+          "score": 0.9355704697986578,
+          "bbox": [
+            8,
+            260,
+            663,
+            745
+          ],
+          "inliers": 665,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Urb.lat.1361/manifest.json": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
   }
 ]

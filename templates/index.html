@@ -1,347 +1,408 @@
 {% extends "base.html" %}
 {#
-  Home page: overall progress, then two columns of the same height. On the left, a panel
-  (open by default, folded to the left by its button) with the corpus figures, a pie chart
-  of the pairs by verdict and a glossary of these terms; on the right, the list of
-  manuscripts, under the number of manuscripts shown and a switch that shows or hides the
-  folios without candidate.
+  Home page: progress of the review and the "Reprendre" button, then two columns of the
+  same height. On the left, a panel (folded to the left by its button) with the filters
+  (progress, digital library), the statistics and a glossary; on the right, the list of
+  manuscripts, under the number of manuscripts shown and a search field on their name.
 
   Context:
-    rows     -- one dict per manuscript: name, folios (number of folios), empty (folios
-                without candidate), pairs (source/target pairs), done (pairs checked),
-                counts (number of pairs by verdict, see totals) and to_annotate (images
-                without annotation: left, total, sources_left, sources, candidates_left,
-                candidates).
-    todo     -- (manuscript, index) of the next folio to check, or None if all are checked.
-    hide_empty  -- True when the folios without candidate are hidden (always the case when
-                   only the pairs with a score are kept).
-    scored_only -- True when only the pairs with a matching score are kept.
-    hide_vatican -- True when the manuscripts of the Vatican Library are hidden.
-    images_annotated, images_total -- annotated images out of all the images (source
-                   images and distinct candidate images) of the manuscripts listed.
-    manuscripts -- number of manuscripts in the list.
-    hidden      -- number of manuscripts left out of the list by the filters (no candidate,
-                   no pair with a score when only these are kept, Vatican Library).
-    folios      -- number of folios of the listed manuscripts (without candidate excluded
-                   when hidden).
-    empty       -- number of folios without candidate overall.
-    done     -- number of pairs checked overall.
-    total    -- number of pairs overall.
-    totals   -- number of pairs by verdict overall: valid, not_valid and unresolved.
+    rows     -- one row per manuscript shown, drawn by the script below: [name, libraries
+                (names of the digital libraries of its candidates, or of its manifests when
+                it has no candidate, joined), folios, folios done, pairs, valid pairs, not
+                valid pairs, folios without candidate, flag ("none": no candidate at all,
+                "untested": a manifest could not be tested, "" otherwise), folios linked
+                (with a valid candidate), label of the manuscript (institution, shelfmark
+                and title in the base Images), order number in the whole list].
+    todo     -- (manuscript, index) of the next folio left to do, or None.
+    filters  -- status ("all", "todo" or "done"), libraries (groups shown, or None for
+                all) and labeled (only the manuscripts with TIMEL labels), see
+                read_filters().
+    labeled  -- number of manuscripts with TIMEL labels.
+    groups   -- groups of the library filter with their number of manuscripts.
+    all_manuscripts -- number of manuscripts in the data.
+    folios, folios_done, folios_linked, empty -- folios of the manuscripts shown, those
+                done, those with a valid candidate and those without candidate.
+    pairs, checked -- pairs of the manuscripts shown, and those with a verdict.
+    totals   -- pairs by verdict of the manuscripts shown.
     verdicts -- label of each verdict, in display order.
     slices   -- slices of the pie chart: key, label, count, start and size (in percent of
                 the circle).
-    annotations -- follow-up of the annotations of the images: kinds (key, label, source
-                   and candidate counts), totals source and candidate, and numbers of
-                   images source_images and candidate_images.
+    annotations -- kinds of view of the images: kinds (key, label, source and candidate
+                   counts), totals source and candidate, and numbers of images
+                   source_images and candidate_images.
 #}
 {% block content %}
-{# Number with a narrow no-break space as thousands separator, e.g. 31 960. #}
-{% macro num(n) %}{{ "{:,}".format(n)|replace(",", "\u202f") }}{% endmacro %}
-{# Share of n in total, as a percentage with one decimal (e.g. 12,5 %); a share that
-   would round to 0 or 100 without being so is shown as "< 0,1 %" or "> 99,9 %". #}
-{% macro pct(n, total) -%}
-  {%- set share = 100 * n / total if total else 0 -%}
-  {%- if 0 < share < 0.05 -%} &lt; 0,1 %
-  {%- elif 99.95 <= share < 100 -%} &gt; 99,9 %
-  {%- else -%} {{ ("%.1f"|format(share))|replace(".", ",") }} %
-  {%- endif -%}
-{%- endmacro %}
-{# Stacked bar of the pairs by verdict, one segment per non-empty verdict. #}
-{% macro verdict_bar(counts, total) -%}
-<div class="verdict-bar">
-  {%- for key, label in verdicts.items() if counts[key] %}
-  <span class="{{ key }}" style="flex-grow: {{ counts[key] }}" title="{{ label }} : {{ num(counts[key]) }} ({{ pct(counts[key], total) }})"></span>
-  {%- endfor %}
-</div>
-{%- endmacro %}
-<h1>O.D.I.L Vérification des appariements</h1>
-<h3>École nationale des chartes - PSL</h3>
-<p>
-  {{ num(done) }} / {{ num(total) }} paires{{ ' avec score' if scored_only }} vérifiées —
-  {% if todo %}
-  <a class="button" href="{{ url_for('folio', manuscript=todo[0], index=todo[1]) }}">Continuer</a>
-  {% else %}
-  tout est vérifié.
-  {% endif %}
-</p>
-<div class="layout" id="layout">
-  {# Number of manuscripts shown and switch for the folios without candidate, above the
-     list; the switch updates the corpus figures and the list. #}
-  <div class="list-header">
-    <p class="table-count">
-      <strong id="row-count">{{ num(rows|length) }}</strong> manuscrits affichés<span id="row-total" hidden> sur {{ num(rows|length) }}</span>
-      · <strong id="images-annotated" data-all="{{ num(images_annotated) }}">{{ num(images_annotated) }}</strong>
-      / <span id="images-total" data-all="{{ num(images_total) }}">{{ num(images_total) }}</span> images annotées
+{% set filtered = filters.status != "all" or filters.libraries is not none or filters.labeled %}
+<header class="page-head">
+  <h1>O.D.I.L — Recette des appariements</h1>
+  <p class="muted">École nationale des chartes – PSL</p>
+</header>
+{# Progress of the review (of the manuscripts shown) and the way back to the work. #}
+<section class="progress-card" aria-label="Avancement de la recette">
+  <div class="progress-text">
+    <p class="progress-figure">
+      <strong>{{ folios_done|num }}</strong> / {{ folios|num }} folios traités
+      <span class="muted">({{ folios_done|pct(folios) }}{{ ", selon les filtres" if filtered }})</span>
     </p>
-    <div class="switches">
-      {% if scored_only %}
-      {# Without effect while only the pairs with a score are kept: they all have a candidate. #}
-      <span class="switch disabled" role="switch" aria-checked="false" aria-disabled="true"
-            title="Sans effet : les paires avec score ont toutes un candidat">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        Afficher les folios sans candidat
-      </span>
-      {% else %}
-      <a class="switch" role="switch" aria-checked="{{ 'false' if hide_empty else 'true' }}"
-         href="{{ url_for('index', empty='show' if hide_empty else 'hide') }}">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        Afficher les folios sans candidat
-      </a>
-      {% endif %}
-      {# Keeps only the pairs with a matching score, on this page and for "Continuer". #}
-      <a class="switch" role="switch" aria-checked="{{ 'true' if scored_only else 'false' }}"
-         href="{{ url_for('index', scored='all' if scored_only else 'only') }}">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        Afficher les paires avec "score" uniquement
-      </a>
-      {# Hides the manuscripts of the Vatican Library (list, counts and "Continuer"). #}
-      <a class="switch" role="switch" aria-checked="{{ 'false' if hide_vatican else 'true' }}"
-         href="{{ url_for('index', vatican='show' if hide_vatican else 'hide') }}">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        Afficher les manuscrits de la Vaticane
-      </a>
+    <div class="progress-bar" role="img" aria-label="{{ folios_done|pct(folios) }} des folios traités">
+      <span style="width: {{ 100 * folios_done / folios if folios else 0 }}%"></span>
     </div>
+    <p class="muted">
+      {{ folios_linked|num }} / {{ folios|num }} folios avec au moins un liage validé ·
+      {{ checked|num }} / {{ pairs|num }} paires vérifiées · {{ empty|num }} folios sans candidat
+    </p>
   </div>
-  {# Statistics panel, beside the list and as high as it; its button folds it to the left
-     into a thin strip, so that the list gets the room. #}
-  <aside class="panel" aria-label="Statistiques">
+  <div class="progress-actions">
+    {% if todo %}
+    <a class="button big" href="{{ url_for('folio', manuscript=todo[0], index=todo[1]) }}">Reprendre : folio suivant à traiter →</a>
+    {% else %}
+    <p class="status-done">✓ Tous les folios affichés sont traités.</p>
+    {% endif %}
+    <a class="export-link" href="{{ url_for('export') }}"
+       title="Archive ZIP : toutes les images sources, leurs liages et leurs métadonnées (JSON, CSV des liages, README)">⇩ Export documentaire</a>
+  </div>
+</section>
+<div class="layout" id="layout">
+  {# Filters, statistics and glossary, beside the list and as high as it; the button
+     folds the panel to the left into a thin strip, so that the list gets the room. #}
+  <aside class="panel" aria-label="Filtres">
     <div class="panel-head">
-      <h2 class="panel-title">Statistiques</h2>
+      <h2 class="panel-title">Filtres</h2>
       <button type="button" class="panel-toggle" id="panel-toggle" aria-expanded="true"
               aria-controls="panel-body" title="Replier le panneau">«</button>
     </div>
     <div class="panel-body" id="panel-body">
-      <h2 class="stats-title">Corpus</h2>
-      <div class="stats">
-        <div class="stat">
-          <span>Manuscrits</span>
-          <strong>{{ num(manuscripts) }}</strong>
-          <span class="share">
-            {%- if hidden %}{{ num(hidden) }} masqués par les filtres
-            {%- else %}dans la liste{% endif -%}
-          </span>
-        </div>
-        <div class="stat">
-          <span>Folios</span>
-          <strong>{{ num(folios) }}</strong>
-          <span class="share">
-            {%- if scored_only %}avec une paire avec score
-            {%- elif hide_empty %}hors sans candidat
-            {%- else %}sans candidat compris{% endif -%}
-          </span>
-        </div>
-        <div class="stat">
-          <span>Sans candidat</span>
-          <strong>{{ num(empty) }}</strong>
-          <span class="share">{{ 'masqués' if hide_empty else pct(empty, folios) ~ ' des folios' }}</span>
-        </div>
-        <div class="stat">
-          <span>Paires</span>
-          <strong>{{ num(total) }}</strong>
-          <span class="share">{{ 'avec score' if scored_only else 'à valider' }}</span>
-        </div>
-      </div>
-      {# Pairs by verdict: a ring-shaped pie chart (share of checked pairs in the middle)
-         and its legend with the exact figures. Each slice is a circle whose dash covers
-         its share of the circumference (r = 15.9155, so the circumference is 100); it
-         starts at the top and goes clockwise. #}
-      <h2 class="stats-title">Paires par verdict</h2>
-      <div class="pie-chart">
-        <svg class="pie" viewBox="0 0 42 42" role="img"
-             aria-label="Paires par verdict :{% for key, label in verdicts.items() %} {{ label }} {{ num(totals[key]) }} ({{ pct(totals[key], total) }}){{ ',' if not loop.last }}{% endfor %}">
-          <circle class="track" cx="21" cy="21" r="15.9155"></circle>
-          {% for s in slices %}
-          <circle class="{{ s.key }}" cx="21" cy="21" r="15.9155"
-                  stroke-dasharray="{{ s.size }} {{ 100 - s.size }}" stroke-dashoffset="{{ 25 - s.start }}">
-            <title>{{ s.label }} : {{ num(s.count) }} ({{ pct(s.count, total) }})</title>
-          </circle>
+      {# Sent as soon as a box changes (see the script below); "filters" tells that the
+         form was sent, so that no library checked can be told from none sent. #}
+      <form class="facets" id="facets" method="get" action="{{ url_for('index') }}">
+        <input type="hidden" name="filters" value="1">
+        <fieldset>
+          <legend>Avancement</legend>
+          {% for value, text in [("all", "Tous les manuscrits"), ("todo", "À traiter"), ("done", "Traités")] %}
+          <label><input type="radio" name="status" value="{{ value }}" {{ 'checked' if filters.status == value }}> {{ text }}</label>
           {% endfor %}
-          <text x="21" y="21.5" class="pie-value">{{ pct(done, total) }}</text>
-          <text x="21" y="26.5" class="pie-label">vérifiées</text>
-        </svg>
-        <ul class="legend">
-          {% for key, label in verdicts.items() %}
-          <li>
-            <span class="swatch {{ key }}"></span>
-            <span>{{ label }}</span>
-            <strong>{{ num(totals[key]) }}</strong>
-            <span class="share">{{ pct(totals[key], total) }}</span>
-          </li>
+        </fieldset>
+        <fieldset>
+          <legend>Bibliothèque numérique</legend>
+          {% for group, count in groups %}
+          <label>
+            <input type="checkbox" name="library" value="{{ group }}"
+                   {{ 'checked' if filters.libraries is none or group in filters.libraries }}>
+            {{ group }} <span class="muted">{{ count|num }}</span>
+          </label>
           {% endfor %}
+          <p class="facet-help">Un manuscrit est affiché s'il a des candidats dans l'une des bibliothèques cochées.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Jeu d'entraînement</legend>
+          <label>
+            <input type="checkbox" name="labeled" value="1" {{ 'checked' if filters.labeled }}>
+            Seulement les manuscrits indexés <span class="muted">{{ labeled|num }}</span>
+          </label>
+          <p class="facet-help">Manuscrits dont des folios ont des labels TIMEL : ceux dont la recette alimente le jeu d'entraînement.</p>
+        </fieldset>
+        <noscript><button>Filtrer</button></noscript>
+        {% if filtered %}<a class="reset" href="{{ url_for('index', reset=1) }}">Réinitialiser les filtres</a>{% endif %}
+      </form>
+      {# Pairs by verdict and kinds of view, folded by default. #}
+      <details class="stats-block">
+        <summary>Statistiques</summary>
+        {# Folios done, linked (with a valid candidate) and without candidate, out of all
+           the folios of the manuscripts shown. #}
+        <h3 class="stats-title">Folios{{ " (selon les filtres)" if filtered }}</h3>
+        <ul class="folio-stats">
+          <li><span>Liés</span><strong>{{ folios_linked|num }} / {{ folios|num }}</strong>
+            <span class="share">{{ folios_linked|pct(folios) }} — au moins un liage validé</span></li>
+          <li><span>Traités</span><strong>{{ folios_done|num }} / {{ folios|num }}</strong>
+            <span class="share">{{ folios_done|pct(folios) }}</span></li>
+          <li><span>Sans candidat</span><strong>{{ empty|num }} / {{ folios|num }}</strong>
+            <span class="share">{{ empty|pct(folios) }}</span></li>
         </ul>
-      </div>
-      {# Annotations of the images (plain, detail, double page), for the source images and
-         the candidate images, with their coverage; they ignore the filters. #}
-      <h2 class="stats-title">Annotations des images</h2>
-      <table class="annotation-stats">
-        <thead>
-          <tr><th></th><th class="num">Sources</th><th class="num">Candidats</th></tr>
-        </thead>
-        <tbody>
-          {% for k in annotations.kinds %}
-          <tr><td>{{ k.label }}</td><td class="num">{{ num(k.source) }}</td><td class="num">{{ num(k.candidate) }}</td></tr>
-          {% endfor %}
-        </tbody>
-        <tfoot>
-          <tr><td>Total</td><td class="num">{{ num(annotations.source) }}</td><td class="num">{{ num(annotations.candidate) }}</td></tr>
-          <tr class="coverage">
-            <td>Couverture</td>
-            <td class="num">{{ pct(annotations.source, annotations.source_images) }}</td>
-            <td class="num">{{ pct(annotations.candidate, annotations.candidate_images) }}</td>
-          </tr>
-        </tfoot>
-      </table>
-      <p class="share annotation-note">
-        sur {{ num(annotations.source_images) }} images sources et {{ num(annotations.candidate_images) }}
-        images candidates, quels que soient les filtres
-      </p>
+        {# A ring-shaped pie chart (share of checked pairs in the middle) and its legend
+           with the exact figures. Each slice is a circle whose dash covers its share of
+           the circumference (r = 15.9155, so the circumference is 100); it starts at the
+           top and goes clockwise. #}
+        <h3 class="stats-title">Paires par verdict</h3>
+        <div class="pie-chart">
+          <svg class="pie" viewBox="0 0 42 42" role="img"
+               aria-label="Paires par verdict :{% for key, label in verdicts.items() %} {{ label }} {{ totals[key]|num }} ({{ totals[key]|pct(pairs) }}){{ ',' if not loop.last }}{% endfor %}">
+            <circle class="track" cx="21" cy="21" r="15.9155"></circle>
+            {% for s in slices %}
+            <circle class="{{ s.key }}" cx="21" cy="21" r="15.9155"
+                    stroke-dasharray="{{ s.size }} {{ 100 - s.size }}" stroke-dashoffset="{{ 25 - s.start }}">
+              <title>{{ s.label }} : {{ s.count|num }} ({{ s.count|pct(pairs) }})</title>
+            </circle>
+            {% endfor %}
+            <text x="21" y="21.5" class="pie-value">{{ checked|pct(pairs) }}</text>
+            <text x="21" y="26.5" class="pie-label">vérifiées</text>
+          </svg>
+          <ul class="legend">
+            {% for key, label in verdicts.items() %}
+            <li>
+              <span class="swatch {{ key }}"></span>
+              <span>{{ label }}</span>
+              <strong>{{ totals[key]|num }}</strong>
+              <span class="share">{{ totals[key]|pct(pairs) }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {# Kinds of view of the images, for the source images and the candidate images,
+           with their coverage; they ignore the filters. #}
+        <h3 class="stats-title">Types de vue</h3>
+        <table class="annotation-stats">
+          <thead>
+            <tr><th></th><th class="num">Sources</th><th class="num">Candidats</th></tr>
+          </thead>
+          <tbody>
+            {% for k in annotations.kinds %}
+            <tr><td>{{ k.label }}</td><td class="num">{{ k.source|num }}</td><td class="num">{{ k.candidate|num }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><td>Total</td><td class="num">{{ annotations.source|num }}</td><td class="num">{{ annotations.candidate|num }}</td></tr>
+            <tr class="coverage">
+              <td>Couverture</td>
+              <td class="num">{{ annotations.source|pct(annotations.source_images) }}</td>
+              <td class="num">{{ annotations.candidate|pct(annotations.candidate_images) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="share annotation-note">
+          sur {{ annotations.source_images|num }} images sources et {{ annotations.candidate_images|num }}
+          images candidates, quels que soient les filtres
+        </p>
+      </details>
       {# What the figures count, folded by default. #}
       <details class="glossary">
-        <summary>Définitions : manuscrit, folio, paire…</summary>
+        <summary>Définitions</summary>
         <dl>
           <dt>Manuscrit</dt>
-          <dd>Un fichier du dossier <code>manuscript_folios/</code>, nommé d'après l'identifiant du
-            manuscrit (ex. Q100486, parfois deux identifiants réunis comme Q90255|Q90256). Il
-            contient la liste de ses folios.</dd>
+          <dd>Un manuscrit de la base Images, nommé d'après son identifiant (ex. Q100486,
+            parfois deux identifiants réunis comme Q90255|Q90256).</dd>
           <dt>Folio</dt>
-          <dd>Une image source du manuscrit (identifiant <code>ahloma_…</code>, folio 12V par
-            exemple) : l'image affichée à gauche sur la page de vérification. Un folio a zéro, un
-            ou plusieurs canvas IIIF candidats.</dd>
-          <dt>Sans candidat</dt>
-          <dd>Un folio pour lequel aucun canvas IIIF n'a été trouvé : il n'y a rien à valider.</dd>
+          <dd>Une image de la base Images (identifiant <code>ahloma_…</code>, folio 12V par
+            exemple) : l'image source, affichée à gauche sur la page de recette.</dd>
+          <dt>Candidat</dt>
+          <dd>Une vue (canvas IIIF) d'une bibliothèque numérique proposée pour le folio. Un
+            folio a zéro, un ou plusieurs candidats.</dd>
           <dt>Paire</dt>
-          <dd>Un folio associé à l'un de ses canvas candidats : c'est ce que l'on valide (Valid /
-            Not valid). Un folio avec 3 candidats donne 3 paires, un folio sans candidat n'en donne
-            aucune ; il peut donc y avoir plus de paires que de folios.</dd>
-          <dt>Non résolu</dt>
-          <dd>Une paire qui n'a pas encore de verdict.</dd>
+          <dd>Un folio et l'un de ses candidats : c'est ce qui reçoit un verdict (Valide / Non
+            valide).</dd>
+          <dt>Folio lié</dt>
+          <dd>Un folio qui a au moins un liage validé : un candidat jugé Valide (y compris une
+            vue ajoutée à la main).</dd>
+          <dt>Folio traité</dt>
+          <dd>Chaque candidat a un verdict ; l'image source et les candidats valides ont un
+            type de vue ; et le folio a au moins un candidat valide, ou il a été déclaré
+            introuvable après recherche.</dd>
         </dl>
       </details>
     </div>
   </aside>
-  <script>
-    /**
-     * Fold the statistics panel to the left, or unfold it, and remember the choice in
-     * the browser for the next visits.
-     *
-     * @param {boolean} folded - True to fold the panel.
-     * @returns {void}
-     */
-    function foldPanel(folded) {
-      document.getElementById("layout").classList.toggle("folded", folded);
-      const button = document.getElementById("panel-toggle");
-      button.setAttribute("aria-expanded", String(!folded));
-      button.textContent = folded ? "»" : "«";
-      button.title = folded ? "Déplier le panneau" : "Replier le panneau";
-      try {
-        localStorage.setItem("stats-panel", folded ? "closed" : "open");
-      } catch {
-        // Storage unavailable (private browsing...): the choice is just not kept.
-      }
-    }
-
-    // Restore the last choice (before the page is drawn), then fold on each click.
-    try {
-      if (localStorage.getItem("stats-panel") === "closed") foldPanel(true);
-    } catch {
-      // Storage unavailable: the panel is open by default.
-    }
-    document.getElementById("panel-toggle").addEventListener("click", () => {
-      foldPanel(!document.getElementById("layout").classList.contains("folded"));
-    });
-  </script>
-  {# List of manuscripts: scrollable with a sticky header, filtered on the manuscript
-     name by the field of the first column (see the script below). #}
+  {# Number of manuscripts shown and search on their name, above the list. #}
+  <div class="list-header">
+    <p class="table-count">
+      <strong id="row-count">{{ (rows|length)|num }}</strong> manuscrits affichés<span id="row-total" hidden> sur {{ (rows|length)|num }}</span>
+      {%- if rows|length < all_manuscripts %} <span class="muted">({{ (all_manuscripts - rows|length)|num }} masqués par les filtres)</span>{% endif %}
+    </p>
+    <input type="search" id="name-filter" class="name-filter" placeholder="Rechercher : identifiant, cote, titre…"
+           aria-label="Rechercher un manuscrit par son identifiant, sa cote ou son titre" autocomplete="off">
+  </div>
   <div class="table-wrap">
-    <table class="manuscripts {{ 'no-empty' if hide_empty }}" id="manuscripts">
+    <table class="manuscripts" id="manuscripts">
       <thead>
         <tr>
-          <th>
-            Manuscrit
-            <input type="search" id="name-filter" class="name-filter" placeholder="Filtrer…"
-                   aria-label="Filtrer les manuscrits par nom" autocomplete="off">
-          </th>
-          <th class="num">Folios</th>
-          {% if not hide_empty %}<th class="num">Sans candidat</th>{% endif %}
-          <th class="num">Paires vérifiées</th>
-          <th class="num" title="Images (sources et candidats) annotées Plain, Détail ou Double page, sur le total d'images du manuscrit, selon les filtres">Images annotées</th>
-          <th class="bar-cell">Répartition</th>
+          <th class="num" title="Numéro d'ordre du manuscrit dans la liste complète (il ne change pas avec les filtres ni la recherche)">N°</th>
+          <th>Manuscrit</th>
+          <th>Bibliothèque</th>
+          <th title="Folios dont tout est fait (verdicts, types de vue, recherche)">Folios traités</th>
+          <th title="Folios ayant au moins un liage validé (candidat jugé Valide, y compris ajouté à la main) ; ✓ quand tous les folios en ont un">Folios liés</th>
+          <th title="Paires avec un verdict ; la barre montre Valide / Non valide / Sans verdict">Paires vérifiées</th>
+          <th class="num">Sans candidat</th>
         </tr>
       </thead>
-      <tbody>
-      {% for r in rows %}
-        {# A manuscript is shown as done (✓) once all its pairs are checked. #}
-        {% set done_all = r.pairs and r.done == r.pairs %}
-        <tr data-name="{{ r.name|lower }}" class="{{ 'done' if done_all }}"
-            data-annotated="{{ r.to_annotate.total - r.to_annotate.left }}" data-images="{{ r.to_annotate.total }}">
-          <td><a href="{{ url_for('manuscript', manuscript=r.name) }}">{{ r.name }}</a></td>
-          <td class="num">{{ num(r.folios) }}</td>
-          {% if not hide_empty %}<td class="num">{{ num(r.empty) if r.empty }}</td>{% endif %}
-          <td class="num">{{ '✓ ' if done_all }}{{ num(r.done) }} / {{ num(r.pairs) }}</td>
-          {# Images annotated out of all the images; the tooltip details the source and
-             candidate images, and what is left to annotate. #}
-          {% set a = r.to_annotate %}
-          <td class="num" title="{{ num(a.sources - a.sources_left) }} sources annotées sur {{ num(a.sources) }}, {{ num(a.candidates - a.candidates_left) }} candidats sur {{ num(a.candidates) }} ; {{ num(a.left) }} images restent à annoter">
-            {%- if a.total and not a.left %}<span class="all-annotated">✓ </span>{% endif -%}
-            {{ num(a.total - a.left) }} / {{ num(a.total) }}
-          </td>
-          <td class="bar-cell">{{ verdict_bar(r.counts, r.pairs) }}</td>
-        </tr>
-      {% endfor %}
-        <tr id="no-match" hidden><td colspan="5" class="no-match">Aucun manuscrit ne correspond au filtre.</td></tr>
-      </tbody>
+      {# Rows drawn by the script below from the data of #rows-data: the first ones, then
+         the next ones as the list is scrolled down to #more-rows. #}
+      <tbody id="manuscript-rows"></tbody>
     </table>
+    <p class="more-rows" id="more-rows" hidden>…</p>
+    <p class="no-match" id="no-match" hidden>Aucun manuscrit ne correspond à la recherche.</p>
+    <noscript><p class="no-match">La liste des manuscrits a besoin de JavaScript.</p></noscript>
   </div>
 </div>
+<script type="application/json" id="rows-data">{{ rows|tojson }}</script>
 <script>
+  // Rows of the list: [name, libraries, folios, folios done, pairs, valid pairs, not valid
+  // pairs, folios without candidate, flag, folios linked, label, order number] (see the
+  // context above).
+  const ROWS = JSON.parse(document.getElementById("rows-data").textContent);
+  // What the search looks in, for each row: its name and its label, in lower case.
+  const SEARCH_KEYS = ROWS.map((row) => `${row[0]} ${row[10]}`.toLowerCase());
+  const MANUSCRIPT_URL = {{ url_for("manuscript", manuscript="__NAME__")|tojson }};
+  const FLAGS = {
+    none: '<span class="flag" title="L\'appariement automatique n\'a trouvé aucun candidat : chercher les vues dans ses manifestes">aucun candidat</span>',
+    untested: '<span class="flag" title="Un de ses manifestes n\'a pas pu être testé par l\'appariement automatique">manifeste non testé</span>',
+  };
+  // Rows drawn at once, then at each step of the scrolling: the page draws only what can
+  // be seen, whatever the number of manuscripts.
+  const BATCH = 150;
+
   /**
-   * Filter the list of manuscripts on the text typed in the "Manuscrit" column header.
+   * Escape a text for HTML.
+   *
+   * @param {string} text - Text to put in the page.
+   * @returns {string} The text, with &, <, >, " and ' escaped.
+   */
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+
+  /**
+   * Format a count as on the rest of the page (narrow no-break space between thousands).
+   *
+   * @param {number} n - Count.
+   * @returns {string} The formatted count.
+   */
+  function num(n) {
+    return n.toLocaleString("fr-FR");
+  }
+
+  /**
+   * Build the HTML of a row of the list. Its bars are backgrounds of its cells (see the
+   * CSS): folios done, and pairs valid / not valid / without verdict.
+   *
+   * @param {Array} row - Row of ROWS.
+   * @returns {string} The <tr> element, as HTML.
+   */
+  function rowHtml(row) {
+    const [name, libraries, folios, done, pairs, valid, notValid, empty, flag, linked, label, rank] = row;
+    const share = (n, total) => (total ? Math.round((1000 * n) / total) / 10 : 0);
+    const checked = valid + notValid;
+    const url = MANUSCRIPT_URL.replace("__NAME__", encodeURIComponent(name));
+    const pairsCell = pairs
+      ? `<td class="bar verdicts" style="--v: ${share(valid, pairs)}%; --c: ${share(checked, pairs)}%"`
+        + ` title="Valide : ${num(valid)} · Non valide : ${num(notValid)} · Sans verdict : ${num(pairs - checked)}">`
+        + `${num(checked)} / ${num(pairs)}</td>`
+      : "<td>0 / 0</td>";
+    return `<tr class="${done === folios ? "done" : ""}">`
+      + `<td class="num rank">${num(rank)}</td>`
+      + `<td title="${escapeHtml(label)}"><a href="${escapeHtml(url)}">${escapeHtml(name)}</a>`
+      + `<span class="ms-label">${escapeHtml(label) || "&nbsp;"}</span></td>`
+      + `<td title="${escapeHtml(libraries)}">${FLAGS[flag] || ""}${escapeHtml(libraries) || "—"}</td>`
+      + `<td class="bar progress" style="--p: ${share(done, folios)}%">${done === folios ? "✓ " : ""}${num(done)} / ${num(folios)}</td>`
+      + `<td class="${linked === folios ? "all-linked" : ""}">${linked === folios ? "✓ " : ""}${num(linked)} / ${num(folios)}</td>`
+      + pairsCell
+      + `<td class="num">${empty ? num(empty) : ""}</td></tr>`;
+  }
+
+  // Rows to show that are not drawn yet.
+  let pending = [];
+  // Draws the next rows when the end of the list comes near the visible part of the list.
+  const moreRows = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) drawMore();
+  }, { root: document.querySelector(".table-wrap"), rootMargin: "800px" });
+
+  /**
+   * Draw the next batch of rows at the end of the list, then watch the end of the list
+   * again (if it is still near, the observer draws the next batch at once).
+   *
+   * @returns {void}
+   */
+  function drawMore() {
+    const marker = document.getElementById("more-rows");
+    moreRows.unobserve(marker);
+    if (!pending.length) return;
+    const batch = pending.slice(0, BATCH);
+    pending = pending.slice(BATCH);
+    document.getElementById("manuscript-rows").insertAdjacentHTML("beforeend", batch.map(rowHtml).join(""));
+    marker.hidden = !pending.length;
+    if (pending.length) moreRows.observe(marker);
+  }
+
+  /**
+   * Show rows in the list, replacing those shown: the first batch is drawn at once, the
+   * others as the list is scrolled.
+   *
+   * @param {Array[]} rows - Rows of ROWS to show.
+   * @returns {void}
+   */
+  function drawRows(rows) {
+    document.getElementById("manuscript-rows").textContent = "";
+    document.querySelector(".table-wrap").scrollTop = 0;
+    pending = rows;
+    drawMore();
+  }
+
+  /**
+   * Fold the panel to the left, or unfold it, and remember the choice in the browser for
+   * the next visits.
+   *
+   * @param {boolean} folded - True to fold the panel.
+   * @returns {void}
+   */
+  function foldPanel(folded) {
+    document.getElementById("layout").classList.toggle("folded", folded);
+    const button = document.getElementById("panel-toggle");
+    button.setAttribute("aria-expanded", String(!folded));
+    button.textContent = folded ? "»" : "«";
+    button.title = folded ? "Déplier le panneau" : "Replier le panneau";
+    try {
+      localStorage.setItem("stats-panel", folded ? "closed" : "open");
+    } catch {
+      // Storage unavailable (private browsing...): the choice is just not kept.
+    }
+  }
+
+  /**
+   * Show the manuscripts whose name contains the text typed in the search field.
    *
    * Matching is case-insensitive, on any part of the name. The text is kept in the
-   * browser for the session, so that it survives a reload of the page (e.g. when the
-   * folios without candidate are shown or hidden).
+   * browser for the session, so that it survives a reload of the page (e.g. when a
+   * filter changes).
    *
    * @returns {void}
    */
   function filterManuscripts() {
     const input = document.getElementById("name-filter");
     const text = input.value.trim().toLowerCase();
-    let shown = 0;
-    for (const row of document.querySelectorAll("#manuscripts tbody tr[data-name]")) {
-      row.hidden = !row.dataset.name.includes(text);
-      shown += !row.hidden;
-    }
-    const rows = document.querySelectorAll("#manuscripts tbody tr[data-name]").length;
-    document.getElementById("row-count").textContent = shown.toLocaleString("fr-FR");
-    document.getElementById("row-total").hidden = shown === rows;
-    // Images annotated in the rows shown: the exact count of the server without a filter,
-    // otherwise the sum of the rows shown (an image shared by two manuscripts shown is
-    // then counted twice).
-    let annotated = 0, images = 0;
-    for (const row of document.querySelectorAll("#manuscripts tbody tr[data-name]:not([hidden])")) {
-      annotated += Number(row.dataset.annotated);
-      images += Number(row.dataset.images);
-    }
-    for (const [id, value] of [["images-annotated", annotated], ["images-total", images]]) {
-      const element = document.getElementById(id);
-      element.textContent = text ? value.toLocaleString("fr-FR") : element.dataset.all;
-    }
-    document.getElementById("no-match").hidden = shown > 0;
+    const rows = text ? ROWS.filter((row, i) => SEARCH_KEYS[i].includes(text)) : ROWS;
+    drawRows(rows);
+    document.getElementById("row-count").textContent = num(rows.length);
+    document.getElementById("row-total").hidden = rows.length === ROWS.length;
+    document.getElementById("no-match").hidden = rows.length > 0;
     try {
       sessionStorage.setItem("name-filter", input.value);
     } catch {
-      // Storage unavailable (private browsing...): the filter is just not kept.
+      // Storage unavailable (private browsing...): the search is just not kept.
     }
   }
 
-  // Restore the text of the last filter, then filter on each keystroke.
+  // Restore the last choice of the panel, then fold on each click.
+  try {
+    if (localStorage.getItem("stats-panel") === "closed") foldPanel(true);
+  } catch {
+    // Storage unavailable: the panel is open by default.
+  }
+  document.getElementById("panel-toggle").addEventListener("click", () => {
+    foldPanel(!document.getElementById("layout").classList.contains("folded"));
+  });
+  // Apply a filter as soon as it changes.
+  document.getElementById("facets").addEventListener("change", (event) => {
+    event.currentTarget.submit();
+  });
+  // Restore the text of the last search, then filter on each keystroke.
   try {
     document.getElementById("name-filter").value = sessionStorage.getItem("name-filter") || "";
   } catch {
-    // Storage unavailable: start with an empty filter.
+    // Storage unavailable: start with an empty search.
   }
-  document.getElementById("name-filter").addEventListener("input", filterManuscripts);
+  // Filter a moment after the last keystroke rather than at each one.
+  let typing = null;
+  document.getElementById("name-filter").addEventListener("input", () => {
+    clearTimeout(typing);
+    typing = setTimeout(filterManuscripts, 150);
+  });
   filterManuscripts();
 </script>
 {% endblock %}

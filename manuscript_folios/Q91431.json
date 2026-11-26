@@ -8,78 +8,69 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0009",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0008",
         "@type": "sc:Canvas",
-        "label": "2r",
+        "label": "1v",
         "width": 2305,
         "height": 3398,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/anno0009",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/anno0008",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/img0009",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/img0008",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.184/Urb.lat.184_0009_fa_0002r.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.184/Urb.lat.184_0008_fa_0001v.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
               "width": 2305,
               "height": 3398
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0009"
+            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0008"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.184/thumb/Urb.lat.184_0009_fa_0002r.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.184/thumb/Urb.lat.184_0008_fa_0001v.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
           "width": 101,
           "height": 150
         },
-        "canvas_index": 8,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0010",
-        "@type": "sc:Canvas",
-        "label": "2v",
-        "width": 2305,
-        "height": 3398,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/anno0010",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/res/img0010",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.184/Urb.lat.184_0010_fa_0002v.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2305,
-              "height": 3398
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/canvas/p0010"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Urb.lat.184/thumb/Urb.lat.184_0010_fa_0002v.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 101,
-          "height": 150
-        },
-        "canvas_index": 9,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/manifest.json",
+        "canvas_index": 7,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Urb.lat.184/Urb.lat.184_0008_fa_0001v.jp2",
+          "score": 0.9305605786618445,
+          "bbox": [
+            36,
+            232,
+            673,
+            699
+          ],
+          "inliers": 489,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Urb.lat.184/manifest.json": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
   }
 ]

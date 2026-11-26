@@ -8,41 +8,53 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0003",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0005",
         "@type": "sc:Canvas",
         "label": "1r",
-        "width": 2560,
-        "height": 3689,
+        "width": 2545,
+        "height": 3688,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0003",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0005",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0003",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0005",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0003_cy_0001r.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0005_fa_0001r.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
-              "width": 2560,
-              "height": 3689
+              "width": 2545,
+              "height": 3688
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0003"
+            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0005"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0003_cy_0001r.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0005_fa_0001r.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
-          "width": 104,
+          "width": 103,
           "height": 150
         },
         "viewingHint": "non-paged",
-        "canvas_index": 2,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json",
+        "canvas_index": 4,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0005_fa_0001r.jp2",
+          "score": 0.9584158415841585,
+          "bbox": [
+            10,
+            69,
+            639,
+            530
+          ],
+          "inliers": 658,
+          "from_label_identification": true
+        }
       },
       {
         "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0004",
@@ -78,158 +90,38 @@
           "height": 150
         },
         "viewingHint": "non-paged",
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json",
         "canvas_index": 3,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0005",
-        "@type": "sc:Canvas",
-        "label": "1r",
-        "width": 2545,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0005",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0005",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0005_fa_0001r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2545,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0005"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0005_fa_0001r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "viewingHint": "non-paged",
-        "canvas_index": 4,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0006",
-        "@type": "sc:Canvas",
-        "label": "1v",
-        "width": 2545,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0006",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0006",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0006_fa_0001v.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2545,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0006"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0006_fa_0001v.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "canvas_index": 5,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0688",
-        "@type": "sc:Canvas",
-        "label": "1r",
-        "width": 2512,
-        "height": 3686,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0688",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0688",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0688_sy_0001r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2512,
-              "height": 3686
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0688"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0688_sy_0001r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 102,
-          "height": 150
-        },
-        "viewingHint": "non-paged",
-        "canvas_index": 687,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0689",
-        "@type": "sc:Canvas",
-        "label": "1v",
-        "width": 2540,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0689",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0689",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0689_sy_0001v.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2540,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0689"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0689_sy_0001v.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "viewingHint": "non-paged",
-        "canvas_index": 688,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0004_cy_0001v.jp2",
+          "score": 0.7162162162162162,
+          "bbox": [
+            608,
+            74,
+            1251,
+            557
+          ],
+          "inliers": 39,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        687,
+        688
+      ]
+    }
   },
   {
     "folio": {
@@ -239,42 +131,6 @@
       "filename": "ahloma_005625818006714686_e21229.jpg"
     },
     "canvases": [
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0154",
-        "@type": "sc:Canvas",
-        "label": "66r",
-        "width": 2545,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0154",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0154",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0154_fa_0066r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2545,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0154"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0154_fa_0066r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "canvas_index": 153,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
       {
         "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0155",
         "@type": "sc:Canvas",
@@ -309,84 +165,36 @@
           "height": 150
         },
         "viewingHint": "non-paged",
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json",
         "canvas_index": 154,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0156",
-        "@type": "sc:Canvas",
-        "label": "66r.[01.fx.0000]",
-        "width": 2545,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0156",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0156",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0156_fa_0066r.%5B01.fx.0000%5D.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2545,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0156"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0156_fa_0066r.%5B01.fx.0000%5D.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "viewingHint": "non-paged",
-        "canvas_index": 155,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0157",
-        "@type": "sc:Canvas",
-        "label": "66v.[01.fx.0000]",
-        "width": 2545,
-        "height": 3688,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/anno0157",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/res/img0157",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0157_fa_0066v.%5B01.fx.0000%5D.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2545,
-              "height": 3688
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/canvas/p0157"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.1744/thumb/Vat.lat.1744_0157_fa_0066v.%5B01.fx.0000%5D.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 103,
-          "height": 150
-        },
-        "viewingHint": "non-paged",
-        "canvas_index": 156,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json"
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.1744/Vat.lat.1744_0155_fa_0066v.jp2",
+          "score": 0.9355789473684211,
+          "bbox": [
+            84,
+            64,
+            749,
+            553
+          ],
+          "inliers": 424,
+          "from_label_identification": true
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Vat.lat.1744/manifest.json": [
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ]
+    }
   }
 ]

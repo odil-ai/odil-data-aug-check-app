@@ -8,78 +8,69 @@
     },
     "canvases": [
       {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0157",
+        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0156",
         "@type": "sc:Canvas",
-        "label": "77r",
-        "width": 2696,
-        "height": 3744,
-        "images": [
-          {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/anno0157",
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/img0157",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.617/Vat.lat.617_0157_fa_0077r.jp2",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              },
-              "width": 2696,
-              "height": 3744
-            },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0157"
-          }
-        ],
-        "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.617/thumb/Vat.lat.617_0157_fa_0077r.tif.jpg",
-          "@type": "dctypes:Image",
-          "format": "image/jpeg",
-          "width": 108,
-          "height": 150
-        },
-        "canvas_index": 156,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/manifest.json"
-      },
-      {
-        "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0158",
-        "@type": "sc:Canvas",
-        "label": "77v",
+        "label": "76v",
         "width": 2656,
         "height": 3741,
         "images": [
           {
-            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/anno0158",
+            "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/anno0156",
             "@type": "oa:Annotation",
             "motivation": "sc:painting",
             "resource": {
-              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/img0158",
+              "@id": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/res/img0156",
               "@type": "dctypes:Image",
               "format": "image/jpeg",
               "service": {
                 "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.617/Vat.lat.617_0158_fa_0077v.jp2",
+                "@id": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.617/Vat.lat.617_0156_fa_0076v.jp2",
                 "profile": "http://iiif.io/api/image/2/level2.json"
               },
               "width": 2656,
               "height": 3741
             },
-            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0158"
+            "on": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/canvas/p0156"
           }
         ],
         "thumbnail": {
-          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.617/thumb/Vat.lat.617_0158_fa_0077v.tif.jpg",
+          "@id": "https://digi.vatlib.it/pub/digit/MSS_Vat.lat.617/thumb/Vat.lat.617_0156_fa_0076v.tif.jpg",
           "@type": "dctypes:Image",
           "format": "image/jpeg",
           "width": 106,
           "height": 150
         },
-        "canvas_index": 157,
-        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/manifest.json"
+        "manifest_url": "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/manifest.json",
+        "canvas_index": 155,
+        "matchResult": {
+          "source": "https://digi.vatlib.it/iiifimage/MSS_Vat.lat.617/Vat.lat.617_0156_fa_0076v.jp2",
+          "score": 0.9258883248730965,
+          "bbox": [
+            112,
+            387,
+            699,
+            820
+          ],
+          "inliers": 518,
+          "from_label_identification": false
+        }
       }
     ],
-    "testedCanvasesIndices": {}
+    "testedCanvasesIndices": {
+      "https://digi.vatlib.it/iiif/MSS_Vat.lat.617/manifest.json": [
+        160,
+        161,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ]
+    }
   }
 ]

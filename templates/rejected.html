@@ -9,28 +9,7 @@
              the candidate), folio, label (of the candidate), score, source and target
              (image URLs to try in order).
 #}
-{% block title %}Non valides{% endblock %}
-{% block head %}
-<script>
-  /**
-   * Show the next URL of an image that failed to load, or a message once none is left.
-   *
-   * @param {HTMLImageElement} img - Image with a `data-fallbacks` attribute (JSON array).
-   * @returns {void}
-   */
-  function nextImage(img) {
-    const urls = JSON.parse(img.dataset.fallbacks);
-    if (urls.length) {
-      img.dataset.fallbacks = JSON.stringify(urls.slice(1));
-      img.src = urls[0];
-    } else {
-      img.replaceWith(Object.assign(document.createElement("span"), {
-        className: "no-image", textContent: "Image introuvable",
-      }));
-    }
-  }
-</script>
-{% endblock %}
+{% block title %}Paires rejetées{% endblock %}
 {% block content %}
 {# Image tried in order over its URLs, loaded only when it comes near the screen. #}
 {% macro image(urls, alt) -%}
@@ -38,9 +17,9 @@
        alt="{{ alt }}" loading="lazy">
 {%- endmacro %}
 <nav><a href="{{ url_for('index') }}">← Manuscrits</a></nav>
-<h1>Paires non valides</h1>
+<h1>Paires rejetées</h1>
 <p class="table-count">
-  <strong>{{ tiles|length }}</strong> paires avec score vérifiées « Not valid », des scores
+  <strong>{{ tiles|length }}</strong> paires avec score jugées « Non valide », des scores
   les plus élevés aux plus bas. Source à gauche, candidat à droite ; un clic ouvre le détail.
 </p>
 {% if tiles %}
@@ -59,6 +38,6 @@
   {% endfor %}
 </div>
 {% else %}
-<p>Aucune paire avec score n'a encore été vérifiée « Not valid ».</p>
+<p>Aucune paire avec score n'a encore été jugée « Non valide ».</p>
 {% endif %}
 {% endblock %}

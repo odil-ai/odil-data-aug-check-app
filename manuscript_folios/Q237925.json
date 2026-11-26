@@ -36,13 +36,14 @@
         "canvas_index": 3,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vf1rakde50td",
-          "score": 0.9644820295983086,
+          "score": 0.9637327677624602,
           "bbox": [
             24,
             58,
             743,
             694
           ],
+          "inliers": 886,
           "from_label_identification": true
         }
       },
@@ -75,13 +76,14 @@
         "canvas_index": 2,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v9c1vw550wr3",
-          "score": 0.8475138121546961,
+          "score": 0.8491803278688526,
           "bbox": [
             111,
             65,
             451,
             365
           ],
+          "inliers": 137,
           "from_label_identification": true
         }
       }
@@ -142,91 +144,14 @@
         "canvas_index": 10,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vz5urfulnj04",
-          "score": 0.9530026109660574,
+          "score": 0.9529411764705882,
           "bbox": [
-            -531,
+            -535,
             -376,
-            1106,
+            1104,
             915
           ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367741",
-        "@type": "sc:Canvas",
-        "label": "f. 006 - vue 8",
-        "height": 1816,
-        "width": 2568,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 1816,
-              "width": 2568,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367741"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/fg5lwgwi0bma/manifest.json",
-        "canvas_index": 13,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p",
-          "score": 0.8552845528455284,
-          "bbox": [
-            -215,
-            -208,
-            2440,
-            1925
-          ],
-          "from_label_identification": true
-        }
-      },
-      {
-        "@id": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367748",
-        "@type": "sc:Canvas",
-        "label": "f. 006 - vue 1",
-        "height": 2736,
-        "width": 1936,
-        "images": [
-          {
-            "@type": "oa:Annotation",
-            "motivation": "sc:painting",
-            "resource": {
-              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g/full/full/0/default.jpg",
-              "@type": "dctypes:Image",
-              "format": "image/jpeg",
-              "height": 2736,
-              "width": 1936,
-              "service": {
-                "@context": "http://iiif.io/api/image/2/context.json",
-                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g",
-                "profile": "http://iiif.io/api/image/2/level2.json"
-              }
-            },
-            "on": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367748"
-          }
-        ],
-        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/fg5lwgwi0bma/manifest.json",
-        "canvas_index": 6,
-        "matchResult": {
-          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g",
-          "score": 0.8513432835820895,
-          "bbox": [
-            36,
-            18,
-            591,
-            453
-          ],
+          "inliers": 705,
           "from_label_identification": true
         }
       },
@@ -259,13 +184,94 @@
         "canvas_index": 14,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v4g5al56d8rc",
-          "score": 0.8496519721577727,
+          "score": 0.8479638009049775,
           "bbox": [
-            -1629,
-            -396,
-            1221,
-            1817
+            -1617,
+            -401,
+            1218,
+            1800
           ],
+          "inliers": 330,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367748",
+        "@type": "sc:Canvas",
+        "label": "f. 006 - vue 1",
+        "height": 2736,
+        "width": 1936,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 2736,
+              "width": 1936,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367748"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/fg5lwgwi0bma/manifest.json",
+        "canvas_index": 6,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7seiu6l1m4g",
+          "score": 0.8456140350877193,
+          "bbox": [
+            36,
+            19,
+            590,
+            453
+          ],
+          "inliers": 254,
+          "from_label_identification": true
+        }
+      },
+      {
+        "@id": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367741",
+        "@type": "sc:Canvas",
+        "label": "f. 006 - vue 8",
+        "height": 1816,
+        "width": 2568,
+        "images": [
+          {
+            "@type": "oa:Annotation",
+            "motivation": "sc:painting",
+            "resource": {
+              "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p/full/full/0/default.jpg",
+              "@type": "dctypes:Image",
+              "format": "image/jpeg",
+              "height": 1816,
+              "width": 2568,
+              "service": {
+                "@context": "http://iiif.io/api/image/2/context.json",
+                "@id": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p",
+                "profile": "http://iiif.io/api/image/2/level2.json"
+              }
+            },
+            "on": "https://arca.irht.cnrs.fr/iiif/80601/canvas/canvas-1367741"
+          }
+        ],
+        "manifest_url": "https://api.irht.cnrs.fr/ark:/63955/fg5lwgwi0bma/manifest.json",
+        "canvas_index": 13,
+        "matchResult": {
+          "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vimt5lsa0t7p",
+          "score": 0.8428969359331476,
+          "bbox": [
+            -213,
+            -206,
+            2417,
+            1954
+          ],
+          "inliers": 265,
           "from_label_identification": true
         }
       },
@@ -298,13 +304,14 @@
         "canvas_index": 7,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vjfabxvgx4f2",
-          "score": 0.8259385665529011,
+          "score": 0.8127516778523489,
           "bbox": [
-            -131,
-            -1126,
-            2141,
-            676
+            -129,
+            -1090,
+            2104,
+            678
           ],
+          "inliers": 205,
           "from_label_identification": true
         }
       }
@@ -370,13 +377,14 @@
         "canvas_index": 32,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vd6e314rqi88",
-          "score": 0.9654623392529088,
+          "score": 0.9593957703927493,
           "bbox": [
             26,
             273,
-            707,
-            963
+            706,
+            962
           ],
+          "inliers": 1543,
           "from_label_identification": true
         }
       }
@@ -434,13 +442,14 @@
         "canvas_index": 37,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vp8949buojz7",
-          "score": 0.9434511434511434,
+          "score": 0.9449579831932773,
           "bbox": [
             -92,
             -42,
             711,
             1035
           ],
+          "inliers": 1297,
           "from_label_identification": true
         }
       }
@@ -498,13 +507,14 @@
         "canvas_index": 39,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v0x3n5pcat2j",
-          "score": 0.9257216164207825,
+          "score": 0.9254752851711027,
           "bbox": [
-            39,
+            40,
             -47,
-            666,
-            846
+            668,
+            844
           ],
+          "inliers": 1382,
           "from_label_identification": true
         }
       }
@@ -562,13 +572,14 @@
         "canvas_index": 48,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vgggg6b9m1x9",
-          "score": 0.9162958508719182,
+          "score": 0.9129909365558913,
           "bbox": [
-            66,
+            68,
             -34,
-            740,
-            735
+            745,
+            734
           ],
+          "inliers": 1415,
           "from_label_identification": true
         }
       }
@@ -626,13 +637,14 @@
         "canvas_index": 55,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v0d2smai8sqo",
-          "score": 0.9640856672158155,
+          "score": 0.9598243688254665,
           "bbox": [
             61,
-            51,
-            685,
-            997
+            52,
+            687,
+            1000
           ],
+          "inliers": 1700,
           "from_label_identification": true
         }
       }
@@ -690,13 +702,14 @@
         "canvas_index": 56,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vnf1epskzf9m",
-          "score": 0.9801470588235294,
+          "score": 0.9765567765567765,
           "bbox": [
-            293,
-            -26,
+            292,
+            -28,
             951,
-            658
+            656
           ],
+          "inliers": 1574,
           "from_label_identification": true
         }
       }
@@ -754,13 +767,14 @@
         "canvas_index": 58,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vd53nocge04u",
-          "score": 0.9354621848739496,
+          "score": 0.9343028229255774,
           "bbox": [
-            9,
+            7,
             153,
-            863,
+            861,
             671
           ],
+          "inliers": 1041,
           "from_label_identification": true
         }
       }
@@ -818,13 +832,14 @@
         "canvas_index": 59,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v1jku3j9d6gj",
-          "score": 0.9066355140186916,
+          "score": 0.8910364145658263,
           "bbox": [
-            -44,
-            -20,
+            -48,
+            -19,
             715,
-            1006
+            1008
           ],
+          "inliers": 1753,
           "from_label_identification": true
         }
       }
@@ -882,13 +897,14 @@
         "canvas_index": 60,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vquy2bd3f84y",
-          "score": 0.8644534412955465,
+          "score": 0.867894315452362,
           "bbox": [
-            81,
-            18,
-            600,
-            762
+            84,
+            20,
+            607,
+            771
           ],
+          "inliers": 974,
           "from_label_identification": true
         }
       },
@@ -921,13 +937,14 @@
         "canvas_index": 61,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vuf1ir5t4m6a",
-          "score": 0.8140221402214023,
+          "score": 0.8152450090744101,
           "bbox": [
-            -10,
+            -18,
             -8,
-            939,
-            1389
+            943,
+            1398
           ],
+          "inliers": 1144,
           "from_label_identification": true
         }
       }
@@ -986,13 +1003,14 @@
         "canvas_index": 65,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vh21wlqvzvuv",
-          "score": 0.8133971291866029,
+          "score": 0.8352941176470587,
           "bbox": [
             384,
             49,
             656,
             429
           ],
+          "inliers": 148,
           "from_label_identification": true
         }
       }
@@ -1050,13 +1068,14 @@
         "canvas_index": 67,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v96kp3e5t6mv",
-          "score": 0.8905818836232753,
+          "score": 0.9006090133982948,
           "bbox": [
-            -11,
+            -8,
             -78,
-            796,
-            781
+            797,
+            780
           ],
+          "inliers": 1370,
           "from_label_identification": true
         }
       }
@@ -1114,13 +1133,14 @@
         "canvas_index": 69,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vyh0fnan55wb",
-          "score": 0.9283039647577093,
+          "score": 0.893732970027248,
           "bbox": [
             89,
-            22,
-            774,
-            1017
+            25,
+            775,
+            1021
           ],
+          "inliers": 1510,
           "from_label_identification": true
         }
       }
@@ -1178,13 +1198,14 @@
         "canvas_index": 73,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v24qaf4fy30g",
-          "score": 0.9223529411764706,
+          "score": 0.9256511444356749,
           "bbox": [
             204,
-            16,
-            968,
-            737
+            17,
+            972,
+            741
           ],
+          "inliers": 1110,
           "from_label_identification": true
         }
       }
@@ -1242,13 +1263,14 @@
         "canvas_index": 74,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vf2t1huwucqm",
-          "score": 0.9476595744680851,
+          "score": 0.9422096317280453,
           "bbox": [
             361,
             2,
             986,
             700
           ],
+          "inliers": 1276,
           "from_label_identification": true
         }
       }
@@ -1306,13 +1328,14 @@
         "canvas_index": 75,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/viv2t5eg5dia",
-          "score": 0.9522627737226277,
+          "score": 0.9399564902102974,
           "bbox": [
-            -9,
+            -10,
             -7,
-            851,
-            812
+            850,
+            815
           ],
+          "inliers": 1241,
           "from_label_identification": true
         }
       }
@@ -1370,13 +1393,14 @@
         "canvas_index": 76,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v3tp88ob94rc",
-          "score": 0.9023126734505088,
+          "score": 0.9154772937905468,
           "bbox": [
             273,
-            6,
-            910,
-            721
+            8,
+            913,
+            727
           ],
+          "inliers": 927,
           "from_label_identification": true
         }
       }
@@ -1434,13 +1458,14 @@
         "canvas_index": 77,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vmghasqfj3ec",
-          "score": 0.9388059701492537,
+          "score": 0.9360131255127153,
           "bbox": [
             301,
             -15,
             936,
             733
           ],
+          "inliers": 1089,
           "from_label_identification": true
         }
       },
@@ -1473,13 +1498,14 @@
         "canvas_index": 79,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vystson5fana",
-          "score": 0.8985915492957747,
+          "score": 0.8947115384615385,
           "bbox": [
-            -472,
-            -1136,
-            1578,
+            -471,
+            -1133,
+            1575,
             1227
           ],
+          "inliers": 343,
           "from_label_identification": true
         }
       },
@@ -1512,13 +1538,14 @@
         "canvas_index": 78,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vcggqxm4fw89",
-          "score": 0.8645714285714285,
+          "score": 0.8735905044510386,
           "bbox": [
-            -517,
+            -521,
             -551,
             1567,
-            1908
+            1909
           ],
+          "inliers": 266,
           "from_label_identification": true
         }
       }
@@ -1578,13 +1605,14 @@
         "canvas_index": 82,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vkojb32ehfbo",
-          "score": 0.952449567723343,
+          "score": 0.9531582682753726,
           "bbox": [
-            227,
+            228,
             -25,
-            999,
-            737
+            1000,
+            738
           ],
+          "inliers": 1299,
           "from_label_identification": true
         }
       }
@@ -1642,13 +1670,14 @@
         "canvas_index": 83,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vhv0yp0qwgzu",
-          "score": 0.8992395437262357,
+          "score": 0.9193405199746354,
           "bbox": [
-            160,
-            -48,
-            828,
-            733
+            162,
+            -51,
+            833,
+            736
           ],
+          "inliers": 1365,
           "from_label_identification": true
         }
       }
@@ -1706,13 +1735,14 @@
         "canvas_index": 84,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vtuwml6pzx9o",
-          "score": 0.9532676812891674,
+          "score": 0.9476190476190476,
           "bbox": [
-            88,
-            23,
-            954,
+            91,
+            22,
+            957,
             752
           ],
+          "inliers": 1035,
           "from_label_identification": true
         }
       }
@@ -1770,13 +1800,14 @@
         "canvas_index": 86,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vzfv06sg5m9z",
-          "score": 0.9668022782750204,
+          "score": 0.9696013289036545,
           "bbox": [
             297,
-            8,
+            7,
             961,
             738
           ],
+          "inliers": 1143,
           "from_label_identification": true
         }
       }
@@ -1946,13 +1977,14 @@
         "canvas_index": 87,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vjvlpllmu92f",
-          "score": 0.93928035982009,
+          "score": 0.932639405204461,
           "bbox": [
             -48,
             -69,
-            1169,
-            1153
+            1170,
+            1152
           ],
+          "inliers": 1194,
           "from_label_identification": true
         }
       }
@@ -2010,13 +2042,14 @@
         "canvas_index": 88,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v2lfckpb0wbg",
-          "score": 0.9613636363636363,
+          "score": 0.9541509433962264,
           "bbox": [
-            -4,
-            49,
-            795,
+            -5,
+            48,
+            796,
             716
           ],
+          "inliers": 979,
           "from_label_identification": true
         }
       }
@@ -2074,13 +2107,14 @@
         "canvas_index": 89,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vrbmkrr70rqw",
-          "score": 0.9372583479789104,
+          "score": 0.940472027972028,
           "bbox": [
-            -6,
+            -7,
             -14,
-            649,
-            997
+            648,
+            998
           ],
+          "inliers": 2061,
           "from_label_identification": true
         }
       }
@@ -2138,13 +2172,14 @@
         "canvas_index": 90,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/v7mcxydt9tlk",
-          "score": 0.9512795275590551,
+          "score": 0.9517617866004963,
           "bbox": [
             -6,
             11,
             680,
             1036
           ],
+          "inliers": 1853,
           "from_label_identification": true
         }
       },
@@ -2177,13 +2212,14 @@
         "canvas_index": 91,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vdghy3c85sar",
-          "score": 0.9026442307692307,
+          "score": 0.910948905109489,
           "bbox": [
-            16,
-            -173,
-            1436,
-            1962
+            18,
+            -175,
+            1435,
+            1960
           ],
+          "inliers": 700,
           "from_label_identification": true
         }
       }
@@ -2242,13 +2278,14 @@
         "canvas_index": 92,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vf6c7ddy49ck",
-          "score": 0.935498320268757,
+          "score": 0.9222972972972974,
           "bbox": [
-            -61,
-            -573,
-            896,
+            -57,
+            -570,
+            897,
             808
           ],
+          "inliers": 773,
           "from_label_identification": true
         }
       }
@@ -2306,13 +2343,14 @@
         "canvas_index": 94,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vy2fbvo5h9ln",
-          "score": 0.9533536585365854,
+          "score": 0.9502304147465438,
           "bbox": [
             28,
             60,
             496,
-            683
+            682
           ],
+          "inliers": 597,
           "from_label_identification": true
         }
       }
@@ -2369,13 +2407,14 @@
         "canvas_index": 96,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vms1zr593q0e",
-          "score": 0.9565789473684211,
+          "score": 0.9592715231788079,
           "bbox": [
-            157,
+            156,
             -61,
-            992,
+            991,
             709
           ],
+          "inliers": 1126,
           "from_label_identification": true
         }
       },
@@ -2408,13 +2447,14 @@
         "canvas_index": 95,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/ve5x82st69s8",
-          "score": 0.7767441860465116,
+          "score": 0.7887323943661972,
           "bbox": [
             230,
             565,
             590,
             899
           ],
+          "inliers": 138,
           "from_label_identification": true
         }
       }
@@ -2470,13 +2510,14 @@
         "canvas_index": 97,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vb8dhhh7ivln",
-          "score": 0.856774193548387,
+          "score": 0.8728476821192053,
           "bbox": [
             74,
             33,
             355,
-            419
+            418
           ],
+          "inliers": 238,
           "from_label_identification": true
         }
       }
@@ -2530,13 +2571,14 @@
         "canvas_index": 98,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vo34d9mnua9m",
-          "score": 0.9467958271236959,
+          "score": 0.9429640718562874,
           "bbox": [
             -72,
             -639,
             913,
             698
           ],
+          "inliers": 1209,
           "from_label_identification": true
         }
       },
@@ -2569,13 +2611,14 @@
         "canvas_index": 97,
         "matchResult": {
           "source": "https://iiif.irht.cnrs.fr/iiif/ark:/63955/vb8dhhh7ivln",
-          "score": 0.9046728971962616,
+          "score": 0.8975155279503105,
           "bbox": [
             99,
             493,
             386,
             886
           ],
+          "inliers": 267,
           "from_label_identification": true
         }
       }
