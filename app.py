@@ -1877,8 +1877,14 @@ def annotate() -> Response:
     annotation belongs to the image, so it is shared by all the folios that have this
     image.
 
-    :return: For the page's JavaScript, JSON ``{"annotation": ..., "status": ...,
-        "status_html": ...}`` with the saved kind (null once removed); otherwise a
+    Giving a kind to a candidate without verdict also validates it on this folio (one
+    click saved: only the valid candidates need a kind). A verdict already given is
+    kept, so a candidate judged not valid stays so, and removing the kind keeps the
+    verdict.
+
+    :return: For the page's JavaScript, JSON ``{"annotation": ..., "verdict": ...,
+        "status": ..., "status_html": ...}`` with the saved kind (null once removed) and,
+        for a candidate, its verdict on this folio (null without verdict); otherwise a
         redirection to the same folio page.
     :rtype: Response
     :raises NotFound: If the manuscript or the folio does not exist.
@@ -1887,10 +1893,13 @@ def annotate() -> Response:
     manuscript = request.form["manuscript"]
     index = request.form.get("index", -1, type=int)
     _, item = get_item(manuscript, index)
+    pair = None
     if "target" in request.form:
         canvas = next((c for c in item["canvases"] if c["@id"] == request.form["target"]), None)
         keys = [image_id(canvas)] if canvas else []
         allowed = ANNOTATION_LABELS
+        if canvas:
+            pair = (manuscript, item["folio"]["id"], canvas["@id"])
     else:
         image = request.form.get("image")
         images = source_images(item["folio"])
@@ -1908,8 +1917,12 @@ def annotate() -> Response:
         if kind:
             ANNOTATIONS[keys[0]] = kind
         save_annotations()
+        if pair and kind and pair not in RESULTS:
+            RESULTS[pair] = "valid"
+            append_result(pair, "valid")
     if wants_json():
-        return jsonify(annotation=kind, **status_payload(manuscript, item))
+        verdict = RESULTS.get(pair) if pair else None
+        return jsonify(annotation=kind, verdict=verdict, **status_payload(manuscript, item))
     return redirect(url_for("folio", manuscript=manuscript, index=index))
 
 

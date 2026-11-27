@@ -184,6 +184,10 @@ pas une preuve : un score élevé peut être faux, un score moyen peut être jus
 
 Vous pouvez changer un verdict à tout moment en cliquant sur l'autre bouton.
 
+**Raccourci** : pour un candidat valide, il suffit de cocher son **type de vue** (§ 4.2) :
+un candidat encore sans verdict devient aussitôt **Valide** (carte verte). Un candidat
+déjà jugé « Non valide » le reste.
+
 ### 4.2 Indiquer le type de vue
 
 Sous l'image source et sous chaque candidat, choisissez **un** type de vue :
@@ -197,6 +201,9 @@ Sous l'image source et sous chaque candidat, choisissez **un** type de vue :
 
 - Le type de vue est **obligatoire pour l'image source et pour les candidats valides**,
   facultatif pour un candidat non valide (ses boutons sont alors grisés).
+- Cocher le type d'un candidat **sans verdict le valide** du même coup : inutile de
+  cliquer ensuite sur « ✓ Valide ». Retirer le type ne retire pas le verdict ; pour un
+  candidat non valide, cocher un type ne change pas le verdict.
 - Un seul type par image : en choisir un remplace le précédent ; cliquer à nouveau sur le
   type choisi le retire.
 - Le type appartient à l'image : si une image apparaît sur plusieurs folios, il est déjà
@@ -464,6 +471,9 @@ trouvés par comparaison d'images. Le calcul peut se tromper : fiez-vous à l'im
 signalez le cas en commentaire s'il vous semble utile.
 
 **Je me suis trompé de verdict.** Cliquez sur l'autre bouton : le dernier choix compte.
+
+**J'ai coché un type de vue et le candidat est devenu vert.** C'est voulu : cocher le type
+d'un candidat sans verdict le valide. S'il n'est pas bon, cliquez sur « ✕ Non valide ».
 
 **J'ai ajouté une mauvaise page.** Cliquez sur « Retirer ce candidat ajouté à la main »,
 sous sa carte.

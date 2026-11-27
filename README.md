@@ -255,6 +255,11 @@ nouveau retire le type. Chaque clic est enregistré aussitôt dans
 folios qui ont cette image. Le type est demandé pour l'image source et les candidats
 valides (facultatif pour un candidat non valide).
 
+Cocher le type d'un candidat **sans verdict** l'enregistre aussi comme valide sur ce folio
+(une ligne `valid` de plus dans `storage/verifications.tsv`), pour économiser un clic. Un
+verdict déjà donné est conservé (un candidat non valide le reste), et retirer le type ne
+retire pas le verdict. Les boutons « ✓ Valide » / « ✕ Non valide » restent disponibles.
+
 Pour une image source, l'identifiant enregistré est celui que la visionneuse a
 réellement ouvert sur le serveur IIIF de l'École des chartes (la bonne extension :
 `.jpg`, `.jpeg`…).

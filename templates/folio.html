@@ -208,6 +208,21 @@
   }
 
   /**
+   * Show the verdict of a candidate: colour its card and select the matching button.
+   *
+   * @param {HTMLElement} card - Card of the candidate.
+   * @param {string|null} verdict - "valid", "not_valid", or null without verdict.
+   * @returns {void}
+   */
+  function showVerdict(card, verdict) {
+    card.classList.remove("valid", "not_valid");
+    if (verdict) card.classList.add(verdict);
+    for (const button of card.querySelectorAll("form.verdict button")) {
+      button.classList.toggle("selected", button.value === verdict);
+    }
+  }
+
+  /**
    * Save a verdict without reloading the page: colour the candidate card and its
    * selected button, and update what is left to do.
    *
@@ -219,12 +234,7 @@
     const form = event.currentTarget;
     const result = await send(form, event.submitter);
     if (!result) return;
-    const card = form.closest(".candidate");
-    card.classList.remove("valid", "not_valid");
-    card.classList.add(result.verdict);
-    for (const button of form.querySelectorAll("button")) {
-      button.classList.toggle("selected", button.value === result.verdict);
-    }
+    showVerdict(form.closest(".candidate"), result.verdict);
     applyStatus(result);
   }
 
@@ -233,7 +243,8 @@
    * one kind at most: checking a box unchecks the other ones, unchecking it removes the
    * kind. The boxes are then set from the answer of the server; for the source image,
    * the kind is kept on the page body (the "Détail du détail" kind of the candidates
-   * depends on it).
+   * depends on it). For a candidate, the server validates it when it had no verdict:
+   * its card shows the verdict answered.
    *
    * @param {Event} event - Change of a box of a kind form.
    * @returns {Promise<void>}
@@ -250,6 +261,8 @@
       box.checked = box.value === result.annotation;
     }
     if (form.elements.image) document.body.dataset.sourceKind = result.annotation || "";
+    const card = form.closest(".candidate");
+    if (card) showVerdict(card, result.verdict);
     flash(form);
     applyStatus(result);
   }
